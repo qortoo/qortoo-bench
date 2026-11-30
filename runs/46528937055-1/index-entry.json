@@ -1,0 +1,29 @@
+{
+  "channel": "official",
+  "eligible_for_latest": true,
+  "manifest": {
+    "path": "runs/46528937055-1/manifest.json",
+    "sha256": "811760d52556eb51dadb60ddd8044b56e05086ee932182e31eb5b96726fa9931"
+  },
+  "run_id": "46528937055-1",
+  "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/46528937055/attempts/1",
+  "schema_version": 1,
+  "series_ids": [
+    "official/counter/21929a92cb398c7a6ef40857b9bbf66c2260a213d53bc5c565236f106d47b1ae",
+    "official/variable/497de6ea77f8fd05bbd30ffbc6656101a35d9299259d53aca7f2d7e6a75cc22f"
+  ],
+  "sources": {
+    "go": {
+      "repository": "https://github.com/qortoo/qortoo-go.git",
+      "sha": "0dc9cf8017067161ece8ca95064f191b91aad838"
+    },
+    "rust": {
+      "repository": "https://github.com/qortoo/qortoo-rs.git",
+      "sha": "9361c4ab4adf0b8c1e0ac0184f9e9da8df98797e"
+    }
+  },
+  "summary": {
+    "path": "runs/46528937055-1/summary.json",
+    "sha256": "1bd9a64a2794c4eda21080b42e4578a864e47d974c1f0aa9368246a0a04bcff0"
+  }
+}
