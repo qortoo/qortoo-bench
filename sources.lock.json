@@ -3,11 +3,11 @@
   "sources": {
     "rust": {
       "repository": "https://github.com/qortoo/qortoo-rs.git",
-      "sha": "859bb8330d4ffc74241437b7ef4e9685b7bd7ba6"
+      "sha": "9361c4ab4adf0b8c1e0ac0184f9e9da8df98797e"
     },
     "go": {
       "repository": "https://github.com/qortoo/qortoo-go.git",
-      "sha": "e54206f329bbbb5fd7852e1de41c68f1a12e9d66"
+      "sha": "69e530916b86e27669b7c6f96c99286f50a4cb8a"
     }
   },
   "toolchains": {"rust": "1.97.1", "go": "1.27.2"},

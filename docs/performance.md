@@ -53,4 +53,4 @@ allocations.
 | --- | --- |
 | [Results](results.md) | Input identity, samples, and interpretation |
 | [Result publishing](result-publishing.md) | Metrics, series, provenance, and publication |
-| [Counter](counter-measurement.md) and [Variable](variable-measurement.md) | Workloads and timing contracts |
+| [Counter](counter-measurement.md), [Variable](variable-measurement.md), and [Map](map-measurement.md) | Workloads and timing contracts |

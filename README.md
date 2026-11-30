@@ -1,6 +1,6 @@
 # Qortoo Bench
 
-Central benchmark harnesses for Qortoo components. Counter and Variable suites
+Central benchmark harnesses for Qortoo components. Counter, Variable, and Map suites
 run through the Rust SDK and Go binding's public APIs. Both languages consume
 the same suite-specific JSON contracts.
 
@@ -25,11 +25,12 @@ From this repository:
 make smoke
 ```
 
-This validates both suites. To select one:
+This validates every suite supported by the selected SDK revisions. To select one:
 
 ```sh
 make smoke SUITE=variable
 make smoke SUITE=counter
+make smoke SUITE=map
 ```
 
 The runner clones the pinned SDK commits into gitignored `_sources/`. To use
@@ -48,9 +49,10 @@ The runner stages a release native SDK, builds the Rust harness with locked
 dependencies, and uses `go test -a -count=1` and `go build -a` against that SDK.
 It builds each SDK harness once and runs one smoke round per case/implementation
 in a separate process. Counter has five cases. Variable has four operations at
-64B, 1KiB, and 16KiB of actual serialized JSON, for twelve cases. Mutable smoke
-workloads cross their actual reset interval. Final/previous values, operation
-counts, resets, payload sizes, and logical releases are validated.
+64B, 1KiB, and 16KiB of actual serialized JSON, for twelve cases. Map has four
+operations at three initial entry counts, for twelve cases. Counter and Variable
+validate reset behavior. Map validates each returned value, each measured key's
+final value, and the final live count.
 
 Each run saves stdout/stderr logs, `run-inputs.json`, validated `samples.json`,
 and `metadata.json` in gitignored `results/<run-id>/`.
@@ -68,11 +70,12 @@ To benchmark a single suite:
 ```sh
 make bench SUITE=counter SOURCE_ROOT=.. GO=/opt/homebrew/opt/go@1.27/bin/go
 make bench SUITE=variable SOURCE_ROOT=.. GO=/opt/homebrew/opt/go@1.27/bin/go
+make bench SUITE=map SOURCE_ROOT=.. GO=/opt/homebrew/opt/go@1.27/bin/go
 ```
 
 Full measurement executes:
 - 1 discarded warmup round per scenario/implementation.
-- 10 measured rounds per scenario/implementation (340 total samples across both suites).
+- 10 measured rounds per scenario/implementation (580 total samples across all three suites).
 - Interleaved execution order across measured rounds (`Rust -> Go` on even rounds, `Go -> Rust` on odd rounds).
 - Per-scenario statistical summary (min, max, mean, median, stddev, p95) and same-host comparison report (`comparison.md`, `comparison.json`).
 
@@ -80,7 +83,7 @@ Smoke and full budgets use the same workload code. Smoke validates execution;
 full measurement produces comparative performance data on a controlled host.
 
 See [Counter measurement](docs/counter-measurement.md), [Variable measurement](docs/variable-measurement.md),
-and [Results](docs/results.md) for contracts, timing boundaries, and interpretation.
+[Map measurement](docs/map-measurement.md), and [Results](docs/results.md) for contracts, timing boundaries, and interpretation.
 
 ## Export results
 

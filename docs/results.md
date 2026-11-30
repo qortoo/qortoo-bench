@@ -26,12 +26,13 @@ after measurement. Local SDK worktree modifications are not benchmark inputs.
 
 ## Samples and comparisons
 
-A smoke run (`make smoke`) records 1 validated sample per scenario/implementation (34 total across
-Counter and Variable) with `performance_baseline: false`.
+A smoke run (`make smoke`) records one validated sample per scenario and
+implementation. It records 58 samples with all three suites and sets
+`performance_baseline: false`.
 
 A full measurement run (`make bench`) executes:
 - 1 discarded warmup round per scenario/implementation (saved to `warmup-samples.json`).
-- 10 measured rounds per scenario/implementation (340 samples total, saved to `samples.json`).
+- 10 measured rounds per scenario and implementation (580 samples with all suites, saved to `samples.json`).
 - Interleaved execution order across measured rounds (`Rust -> Go` on even rounds, `Go -> Rust` on odd rounds) to mitigate host condition drift.
 - Statistical summary including min, max, mean, median, standard deviation, and p95 latency.
 - Same-host comparison data saved to `comparison.json` and human-readable `comparison.md`.

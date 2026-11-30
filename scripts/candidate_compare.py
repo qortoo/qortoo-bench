@@ -140,14 +140,26 @@ def execute(selection, output, smoke=False):
         command(['docker', 'build', '-t', image, '-f', context / 'docker/candidate.Dockerfile', context], timeout=1800)
         selection['image_id'] = command(['docker', 'image', 'inspect', '--format', '{{.Id}}', image])
         selected.write_bytes(json_bytes(selection))
-        resolved = [load_suite(ROOT, selection['locks']['base'], suite) for suite in sorted(VALIDATORS)]
         rows = {leg: {'samples': [], 'warmup-samples': []} for leg in ('base', 'head')}
+        common_suites = set(VALIDATORS)
         for leg in ('base', 'head'):
             print(f'Preparing isolated {leg} SDKs...', flush=True)
             name = 'qortoo-candidate-' + uuid.uuid4().hex
             containers[leg] = name
             command(docker_command(name, image, selected.resolve()))
-            command(['docker', 'exec', name, 'python3', '/opt/harness/scripts/candidate_leg.py', 'prepare', '--leg', leg], timeout=1800)
+            available = json.loads(command(
+                ['docker', 'exec', name, 'python3', '/opt/harness/scripts/candidate_leg.py', 'prepare', '--leg', leg],
+                timeout=1800,
+            ))
+            common_suites.intersection_update(available)
+            command(['docker', 'pause', name])
+        suite_names = sorted(common_suites)
+        print(f"Comparing suites available on both legs: {', '.join(suite_names)}", flush=True)
+        resolved = [load_suite(ROOT, selection['locks']['base'], suite) for suite in suite_names]
+        suite_args = [arg for suite in suite_names for arg in ('--suite', suite)]
+        for name in containers.values():
+            command(['docker', 'unpause', name])
+            command(['docker', 'exec', name, 'python3', '/opt/harness/scripts/candidate_leg.py', 'build', *suite_args], timeout=1800)
             command(['docker', 'network', 'disconnect', 'bridge', name])
             command(['docker', 'pause', name])
         order = []

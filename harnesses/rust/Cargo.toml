@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[features]
+map = []
+
 [dependencies]
 qortoo = { path = "../../_sources/rust", features = ["observability"] }
 serde = { version = "1.0", features = ["derive"] }
@@ -16,3 +19,8 @@ path = "src/bin/counter.rs"
 [[bin]]
 name = "variable"
 path = "src/bin/variable.rs"
+
+[[bin]]
+name = "map"
+path = "src/bin/map.rs"
+required-features = ["map"]

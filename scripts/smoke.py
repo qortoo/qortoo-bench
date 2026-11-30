@@ -22,7 +22,7 @@ from bench_support import (
     validate_compatibility,
     validate_build_dependencies,
 )
-from suite_registry import VALIDATORS, load_suite
+from suite_registry import VALIDATORS, load_suite, select_suites
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,6 +78,10 @@ def main():
     try:
         run("contract-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"])
         prepare_sources(ROOT, lock, args.source_root, run)
+        names = select_suites(ROOT, args.suite)
+        resolved = [item for item in resolved if item[0]["id"] in names]
+        metadata["suite_ids"] = names
+        inputs["suites"] = [item for item in inputs["suites"] if item["suite"]["id"] in names]
         metadata["native_sdk"] = stage_native_sdk(ROOT, env, run)
         validate_compatibility(ROOT, go, run)
         binaries = build_harnesses(ROOT, resolved, output, env, go, run)

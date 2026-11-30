@@ -19,7 +19,7 @@ from central_inputs import environment
 from comparison import validate_measured_samples
 from contract_support import require
 from export_results import json_bytes
-from suite_registry import VALIDATORS, load_suite
+from suite_registry import VALIDATORS, available_suites, load_suite, select_suites
 
 ROOT = Path('/work/repo')
 OUTPUT = Path('/results')
@@ -58,23 +58,20 @@ def prepare(leg):
     (ROOT / 'candidate.lock.json').write_bytes(json_bytes(lock))
     env = setup_environment(lock)
     go, go_version, rust_version = check_toolchains(lock, 'go', env)
-    suites = [load_suite(ROOT, lock, name) for name in sorted(VALIDATORS)]
     files = {name: checksum(ROOT / name) for name in selected['harness']['files_sha256']}
     require(files == selected['harness']['files_sha256'], 'container code differs from trusted build context')
     paths = ['candidate.lock.json', 'components.json']
-    for suite, _, contract_path in suites:
-        paths += [f"suites/{suite['id']}.json", str(contract_path.relative_to(ROOT))]
     hashes = {name: checksum(ROOT / name) for name in paths}
     candidate = {**lock['candidate'], 'harness': selected['harness'], 'image_id': selected['image_id']}
     metadata = {'schema_version': 3, 'status': 'running', 'performance_baseline': False,
-                'suite_ids': sorted(VALIDATORS), 'profile': 'full', 'input_files_sha256': hashes,
+                'suite_ids': [], 'profile': 'full', 'input_files_sha256': hashes,
                 'sources': lock['sources'], 'build_profile': lock['profile'], 'rust_features': lock['rust_features'],
                 'rustc': rust_version, 'go': go_version, 'environment': environment(),
                 'started_at_utc': datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'), 'commands': [],
                 'harness_sha': selected['harness']['sha'], 'harness_dirty': selected['harness']['dirty'],
                 'harness_files_sha256': files, 'candidate': candidate}
     metadata['platform'] = metadata['environment']['os']
-    inputs = {'schema_version': 2, 'suites': [{'suite': s, 'contract': c} for s, c, _ in suites],
+    inputs = {'schema_version': 2, 'suites': [],
               'sources': lock['sources'], 'toolchains': lock['toolchains'], 'profile': 'full',
               'build_profile': lock['profile'], 'rust_features': lock['rust_features'],
               'input_files_sha256': hashes, 'components': json.loads((ROOT / 'components.json').read_text()),
@@ -83,6 +80,26 @@ def prepare(leg):
     save(state)
     call = lambda label, argv, cwd=ROOT: run(state, label, argv, cwd)
     prepare_sources(ROOT, lock, None, call)
+    unchanged(state)
+    save(state)
+    print(json.dumps(sorted(available_suites(ROOT))))
+
+
+def build(state, requested):
+    unchanged(state)
+    lock = state['lock']
+    metadata, inputs, env = state['metadata'], state['inputs'], state['env']
+    require(bool(requested), 'candidate build requires common suites')
+    names = select_suites(ROOT, requested)
+    suites = [load_suite(ROOT, lock, name) for name in names]
+    metadata['suite_ids'] = names
+    inputs['suites'] = [{'suite': suite, 'contract': contract} for suite, contract, _ in suites]
+    for suite, _, contract_path in suites:
+        for name in (f"suites/{suite['id']}.json", str(contract_path.relative_to(ROOT))):
+            sha = checksum(ROOT / name)
+            metadata['input_files_sha256'][name] = inputs['input_files_sha256'][name] = sha
+    call = lambda label, argv, cwd=ROOT: run(state, label, argv, cwd)
+    go, _, _ = check_toolchains(lock, 'go', env)
     # stage_native_sdk updates the cgo flags used by subsequent commands.
     metadata['native_sdk'] = stage_native_sdk(ROOT, env, call)
     validate_compatibility(ROOT, go, call)
@@ -98,6 +115,7 @@ def prepare(leg):
 
 def sample(state, suite_id, scenario_id, impl, profile):
     unchanged(state)
+    require(suite_id in state['metadata']['suite_ids'], 'suite is outside the common comparison')
     suite, contract, path = load_suite(ROOT, state['lock'], suite_id)
     scenario = next(item for item in contract['scenarios'] if item['id'] == scenario_id)
     adapter = suite['implementations'][impl]
@@ -115,7 +133,7 @@ def finalize(state):
     for name, sha in state['metadata']['input_files_sha256'].items():
         require(checksum(ROOT / name) == sha, 'candidate inputs changed')
     samples = json.loads((OUTPUT / 'samples.json').read_text())
-    suites = [load_suite(ROOT, state['lock'], name) for name in sorted(VALIDATORS)]
+    suites = [load_suite(ROOT, state['lock'], name) for name in state['metadata']['suite_ids']]
     validate_measured_samples(samples, suites, expected_rounds=10, expected_profile='full')
     state['metadata'].update(status='passed', validated_samples=len(samples), performance_baseline=False,
                              completed_at_utc=datetime.now(timezone.utc).isoformat())
@@ -124,9 +142,9 @@ def finalize(state):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['prepare', 'sample', 'finalize'])
+    parser.add_argument('operation', choices=['prepare', 'build', 'sample', 'finalize'])
     parser.add_argument('--leg', choices=['base', 'head'])
-    parser.add_argument('--suite')
+    parser.add_argument('--suite', action='append')
     parser.add_argument('--scenario')
     parser.add_argument('--implementation', choices=['rust', 'go'])
     parser.add_argument('--profile', choices=['full', 'smoke'], default='full')
@@ -134,8 +152,11 @@ def main():
     try:
         if args.operation == 'prepare':
             prepare(args.leg)
+        elif args.operation == 'build':
+            build(json.loads(STATE.read_text()), args.suite)
         elif args.operation == 'sample':
-            sample(json.loads(STATE.read_text()), args.suite, args.scenario, args.implementation, args.profile)
+            require(args.suite is not None and len(args.suite) == 1, 'sample requires one suite')
+            sample(json.loads(STATE.read_text()), args.suite[0], args.scenario, args.implementation, args.profile)
         else:
             finalize(json.loads(STATE.read_text()))
     except Exception as error:

@@ -6,6 +6,9 @@ import (
 	"strings"
 )
 
+// Set by the Map adapter when the selected SDKs support Map.
+var executeMapRound func(path, profile, scenario string) any
+
 func main() {
 	require(len(os.Args) == 4, "usage: sdk <contract.json> <smoke|full> <scenario>")
 	data, err := os.ReadFile(os.Args[1])
@@ -17,6 +20,13 @@ func main() {
 	}
 	if err := json.Unmarshal(data, &identity); err != nil {
 		panic(err)
+	}
+	if identity.ID == "map/v1" {
+		require(executeMapRound != nil, "Map adapter requires Map-capable SDKs")
+		if err := json.NewEncoder(os.Stdout).Encode(executeMapRound(os.Args[1], os.Args[2], os.Args[3])); err != nil {
+			panic(err)
+		}
+		return
 	}
 	if strings.HasPrefix(identity.ID, "variable/") {
 		c := loadVariableContract(os.Args[1])
