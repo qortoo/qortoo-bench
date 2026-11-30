@@ -2,8 +2,9 @@
   "active_attempt": "46374095336-1",
   "attempts": {
     "46374095336-1": {
+      "detail": "",
       "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/46374095336/attempts/1",
-      "status": "running"
+      "status": "published"
     }
   },
   "event": {
@@ -45,6 +46,7 @@
     }
   },
   "request_id": "rust-10c742bbba9598b38f3e89084c14186eb7387d2a",
+  "result_run_id": "46374095336-1",
   "schema_version": 1,
-  "status": "running"
+  "status": "published"
 }
