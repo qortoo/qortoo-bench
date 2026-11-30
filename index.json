@@ -136,18 +136,19 @@
       "channel": "official",
       "eligible_for_latest": true,
       "manifest": {
-        "path": "runs/46531530904-1/manifest.json",
-        "sha256": "6d4cb16e03bdeef7dd699d8f7386b326dc85354d1308eec1e8761ec897957340"
+        "path": "runs/46540467891-1/manifest.json",
+        "sha256": "cd820bfdea3d7da8ab894bcf0dead8ebdbffbd7aeace48df11664b21c63aaa74"
       },
       "request_order": [
-        46531530904,
+        46540467891,
         1
       ],
-      "run_id": "46531530904-1",
-      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/46531530904/attempts/1",
+      "run_id": "46540467891-1",
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/46540467891/attempts/1",
       "schema_version": 1,
       "series_ids": [
         "official/counter/4d36cfb224960744b523ad31d3f1f41376eadd34aae6d1098e4ddee4e0870dac",
+        "official/map/d14283f78c6f5d287fb1e54b9f528e1e721da78867524d40c20241faae872146",
         "official/variable/431c94ff9d5aa46f44c2bd29b652b347a5bc1f4a4b58eb05a4f78667e150127f"
       ],
       "sources": {
@@ -161,8 +162,8 @@
         }
       },
       "summary": {
-        "path": "runs/46531530904-1/summary.json",
-        "sha256": "b660d78fa75a1bb5d88d605f03aa86bb0147dcfbfb63c88360f37b77bed446f4"
+        "path": "runs/46540467891-1/summary.json",
+        "sha256": "516bb705233115a187437a785e1387597988234a4a265afca68fa7de26288c31"
       }
     },
     "official/counter/5c4632b0ecced7276a5efd77953ddefe3a9219a5071dcc2832b463feb645fa00": {
@@ -330,6 +331,40 @@
         "sha256": "cdb3d7781a5076b43b758296db4fb0cb53bf920c65b2d909c20668a81e19bcee"
       }
     },
+    "official/map/d14283f78c6f5d287fb1e54b9f528e1e721da78867524d40c20241faae872146": {
+      "channel": "official",
+      "eligible_for_latest": true,
+      "manifest": {
+        "path": "runs/46540467891-1/manifest.json",
+        "sha256": "cd820bfdea3d7da8ab894bcf0dead8ebdbffbd7aeace48df11664b21c63aaa74"
+      },
+      "request_order": [
+        46540467891,
+        1
+      ],
+      "run_id": "46540467891-1",
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/46540467891/attempts/1",
+      "schema_version": 1,
+      "series_ids": [
+        "official/counter/4d36cfb224960744b523ad31d3f1f41376eadd34aae6d1098e4ddee4e0870dac",
+        "official/map/d14283f78c6f5d287fb1e54b9f528e1e721da78867524d40c20241faae872146",
+        "official/variable/431c94ff9d5aa46f44c2bd29b652b347a5bc1f4a4b58eb05a4f78667e150127f"
+      ],
+      "sources": {
+        "go": {
+          "repository": "https://github.com/qortoo/qortoo-go.git",
+          "sha": "69e530916b86e27669b7c6f96c99286f50a4cb8a"
+        },
+        "rust": {
+          "repository": "https://github.com/qortoo/qortoo-rs.git",
+          "sha": "9361c4ab4adf0b8c1e0ac0184f9e9da8df98797e"
+        }
+      },
+      "summary": {
+        "path": "runs/46540467891-1/summary.json",
+        "sha256": "516bb705233115a187437a785e1387597988234a4a265afca68fa7de26288c31"
+      }
+    },
     "official/variable/07a743c1e54ab176e2dfe1c4c29543e98233f5e7aab2b0799a61e9daa9619525": {
       "channel": "official",
       "eligible_for_latest": true,
@@ -433,18 +468,19 @@
       "channel": "official",
       "eligible_for_latest": true,
       "manifest": {
-        "path": "runs/46531530904-1/manifest.json",
-        "sha256": "6d4cb16e03bdeef7dd699d8f7386b326dc85354d1308eec1e8761ec897957340"
+        "path": "runs/46540467891-1/manifest.json",
+        "sha256": "cd820bfdea3d7da8ab894bcf0dead8ebdbffbd7aeace48df11664b21c63aaa74"
       },
       "request_order": [
-        46531530904,
+        46540467891,
         1
       ],
-      "run_id": "46531530904-1",
-      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/46531530904/attempts/1",
+      "run_id": "46540467891-1",
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/46540467891/attempts/1",
       "schema_version": 1,
       "series_ids": [
         "official/counter/4d36cfb224960744b523ad31d3f1f41376eadd34aae6d1098e4ddee4e0870dac",
+        "official/map/d14283f78c6f5d287fb1e54b9f528e1e721da78867524d40c20241faae872146",
         "official/variable/431c94ff9d5aa46f44c2bd29b652b347a5bc1f4a4b58eb05a4f78667e150127f"
       ],
       "sources": {
@@ -458,8 +494,8 @@
         }
       },
       "summary": {
-        "path": "runs/46531530904-1/summary.json",
-        "sha256": "b660d78fa75a1bb5d88d605f03aa86bb0147dcfbfb63c88360f37b77bed446f4"
+        "path": "runs/46540467891-1/summary.json",
+        "sha256": "516bb705233115a187437a785e1387597988234a4a265afca68fa7de26288c31"
       }
     },
     "official/variable/497de6ea77f8fd05bbd30ffbc6656101a35d9299259d53aca7f2d7e6a75cc22f": {
@@ -664,6 +700,6 @@
   "schema_version": 1,
   "shards": {
     "2026-10": "a8e024831c72f71e867917b6744e683169735deb28113e831fa6f4c0a01e4a2c",
-    "2026-11": "7cd11382587971ff0ade3cada8988243c7fc4c0db495c2f3e05dedd1fdf877cf"
+    "2026-11": "0de1e7bb6802470ad6fae3226eee256be31ce3daeac1226aa3e01f864be74b98"
   }
 }
