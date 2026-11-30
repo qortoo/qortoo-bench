@@ -113,6 +113,9 @@ def build_harnesses(root, resolved, output_dir, env, go, run_fn):
     runtime = root / "._runtime"
     runtime.mkdir(exist_ok=True)
     dependencies = {}
+    with_map = any(suite["id"] == "map" for suite, _, _ in resolved)
+    rust_feature = ["--features", "map"] if with_map else []
+    go_tags = ["-tags", "qortoo_map"] if with_map else []
 
     def preserve(path, name):
         shutil.copyfile(path, output_dir / name)
@@ -130,7 +133,7 @@ def build_harnesses(root, resolved, output_dir, env, go, run_fn):
         shutil.copyfile(root / "_sources/rust/Cargo.lock", harness / "Cargo.lock")
         run_fn(f"rust-lock-{number}", ["cargo", "update", "--workspace"], harness)
         preserve(harness / "Cargo.lock", f"rust-{number}.lock")
-        run_fn("rust-build", ["cargo", "build", "--release", "--locked", "--bins"], harness)
+        run_fn("rust-build", ["cargo", "build", "--release", "--locked", "--bins", *rust_feature], harness)
         rust_paths[directory] = harness
     for directory, executable in rust_adapters:
         binaries[("rust", directory, executable)] = rust_paths[directory] / "target/release" / executable
@@ -148,10 +151,10 @@ def build_harnesses(root, resolved, output_dir, env, go, run_fn):
         go_paths[directory] = harness
     for directory, executable in sorted(go_adapters):
         harness = go_paths[directory]
-        run_fn(f"go-tests-{executable}", [go, "test", "-a", "-count=1", "-mod=readonly", "-v", "."], harness)
+        run_fn(f"go-tests-{executable}", [go, "test", "-a", "-count=1", "-mod=readonly", "-v", *go_tags, "."], harness)
         binary = output_dir / f"{executable}-go"
         # External C libraries do not invalidate Go's build cache.
-        run_fn(f"go-build-{executable}", [go, "build", "-a", "-mod=readonly", "-trimpath", "-o", str(binary), "."], harness)
+        run_fn(f"go-build-{executable}", [go, "build", "-a", "-mod=readonly", "-trimpath", *go_tags, "-o", str(binary), "."], harness)
         binaries[("go", directory, executable)] = binary
 
     (output_dir / "build-dependencies.json").write_text(json.dumps(dependencies, sort_keys=True) + "\n")

@@ -143,10 +143,10 @@ class CandidateTests(unittest.TestCase):
     def test_rounds_pair_base_head_and_reverse_order_without_changing_budgets(self):
         suites = [load_suite(ROOT, self.lock, name) for name in sorted(VALIDATORS)]
         rows = list(schedule(suites))
-        self.assertEqual(len(rows), 2 * (340 + 34))
+        self.assertEqual(len(rows), 2 * (580 + 58))
         for leg in ('base', 'head'):
-            self.assertEqual(sum(row[0] == -1 and row[1] == leg for row in rows), 34)
-            self.assertEqual(sum(row[0] >= 0 and row[1] == leg for row in rows), 340)
+            self.assertEqual(sum(row[0] == -1 and row[1] == leg for row in rows), 58)
+            self.assertEqual(sum(row[0] >= 0 and row[1] == leg for row in rows), 580)
         for r in range(10):
             selected = [row for row in rows if row[0] == r]
             self.assertEqual([row[1] for row in selected[:2]], ['base', 'head'] if r % 2 == 0 else ['head', 'base'])

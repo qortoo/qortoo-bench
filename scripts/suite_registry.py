@@ -2,12 +2,46 @@
 
 import json
 import re
+import subprocess
 
 import counter_contract
+import map_contract
 import variable_contract
 from contract_support import require
 
-VALIDATORS = {"counter": counter_contract, "variable": variable_contract}
+VALIDATORS = {"counter": counter_contract, "map": map_contract, "variable": variable_contract}
+MAP_MINIMUM_REVISIONS = {
+    "rust": "9361c4ab4adf0b8c1e0ac0184f9e9da8df98797e",
+    "go": "69e530916b86e27669b7c6f96c99286f50a4cb8a",
+}
+
+
+def available_suites(root):
+    """Use both SDK histories so old reproducible requests can still run."""
+    suites = set(VALIDATORS)
+    for component, sha in MAP_MINIMUM_REVISIONS.items():
+        git = ["git", "-C", str(root / "_sources" / component)]
+        known = subprocess.run([*git, "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True)
+        if known.returncode != 0:
+            suites.remove("map")
+            break
+        ancestor = subprocess.run([*git, "merge-base", "--is-ancestor", sha, "HEAD"], capture_output=True)
+        if ancestor.returncode == 1:
+            suites.remove("map")
+            break
+        ancestor.check_returncode()
+    return suites
+
+
+def select_suites(root, requested):
+    available = available_suites(root)
+    if requested:
+        require(set(requested) <= available, "Map suite requires SDKs containing the Map ABI and Go binding")
+        return list(dict.fromkeys(requested))
+    omitted = sorted(set(VALIDATORS) - available)
+    if omitted:
+        print(f"Suites unavailable at the selected SDK revisions: {', '.join(omitted)}", flush=True)
+    return sorted(available)
 
 
 def load_suite(root, lock, name="counter"):

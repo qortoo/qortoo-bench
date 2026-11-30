@@ -139,6 +139,8 @@ def build_comparison_summary(samples, resolved_suites, metadata):
                 entry["payload"] = scenario["payload"]
             if "operation" in scenario:
                 entry["operation"] = scenario["operation"]
+            if "initial_entries" in scenario:
+                entry["initial_entries"] = scenario["initial_entries"]
             scenarios_summary.append(entry)
 
         suites_summary.append({
@@ -203,11 +205,12 @@ def generate_markdown_report(summary, metadata):
                 lines.append(
                     f"| {sc['scenario_id']} | {sc['budget']:,} | {rust_med:.1f} | {go_med:.1f} | {diff:+.1f} | {ratio:.2f}x | {rust_std:.1f} | {go_std:.1f} |"
                 )
-        elif suite_id == "variable":
-            lines.append("| Scenario | Payload | Budget | Rust Median (ns/op) | Go Median (ns/op) | Diff (Go - Rust) | Ratio (Go / Rust) | Rust StdDev | Go StdDev |")
+        elif suite_id in ("variable", "map"):
+            dimension = "Payload" if suite_id == "variable" else "Initial entries"
+            lines.append(f"| Scenario | {dimension} | Budget | Rust Median (ns/op) | Go Median (ns/op) | Diff (Go - Rust) | Ratio (Go / Rust) | Rust StdDev | Go StdDev |")
             lines.append("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
             for sc in suite["scenarios"]:
-                payload = sc.get("payload", "-")
+                size = sc["payload"] if suite_id == "variable" else f"{sc['initial_entries']:,}"
                 rust_med = sc["rust"]["median"]
                 go_med = sc["go"]["median"]
                 diff = sc["diff_median_ns_per_op"]
@@ -215,7 +218,7 @@ def generate_markdown_report(summary, metadata):
                 rust_std = sc["rust"]["stddev"]
                 go_std = sc["go"]["stddev"]
                 lines.append(
-                    f"| {sc['scenario_id']} | {payload} | {sc['budget']:,} | {rust_med:.1f} | {go_med:.1f} | {diff:+.1f} | {ratio:.2f}x | {rust_std:.1f} | {go_std:.1f} |"
+                    f"| {sc['scenario_id']} | {size} | {sc['budget']:,} | {rust_med:.1f} | {go_med:.1f} | {diff:+.1f} | {ratio:.2f}x | {rust_std:.1f} | {go_std:.1f} |"
                 )
         lines.append("")
 

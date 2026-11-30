@@ -3,11 +3,14 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from subprocess import CompletedProcess
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from suite_registry import VALIDATORS, load_suite
+import map_contract
+from suite_registry import VALIDATORS, load_suite, select_suites
 from variable_contract import validate_contract
 
 
@@ -64,6 +67,36 @@ class ContractTests(unittest.TestCase):
         c["execution"]["handler_registered"] = True
         with self.assertRaisesRegex(ValueError, "unsupported execution conditions"):
             validate_contract(c)
+
+    def test_map_sample_requires_matching_key_and_previous_value(self):
+        contract = json.loads((ROOT / "contracts/map.json").read_text())
+        scenario = contract["scenarios"][1]
+        sample = {
+            "schema_version": 1, "contract_id": "map/v1", "scenario": "Overwrite-1000",
+            "implementation": "go", "profile": "smoke", "operations": 4,
+            "initial_entries": 1000, "final_entries": 1000, "json_bytes": 64,
+            "elapsed_ns": 40, "ns_per_op": 10,
+            "entries": [
+                {"key": key, "returned": contract["original"], "final_value": contract["replacement"]}
+                for key in ("key-000000", "key-000500", "key-001000", "key-001500")
+            ],
+        }
+        map_contract.validate_sample(sample, contract, scenario, "go", "smoke")
+        sample["entries"][0]["returned"] = None
+        with self.assertRaisesRegex(ValueError, "entry result mismatch"):
+            map_contract.validate_sample(sample, contract, scenario, "go", "smoke")
+
+    @patch("suite_registry.subprocess.run")
+    def test_map_requires_both_sdk_revisions(self, run):
+        ok = CompletedProcess([], 0)
+        old = CompletedProcess([], 1)
+        run.side_effect = [ok, ok, ok, old]
+        self.assertEqual(select_suites(ROOT, None), ["counter", "variable"])
+        run.side_effect = [ok, ok, ok, old]
+        with self.assertRaisesRegex(ValueError, "Map suite requires SDKs"):
+            select_suites(ROOT, ["map"])
+        run.side_effect = [ok, ok, ok, ok]
+        self.assertEqual(select_suites(ROOT, None), ["counter", "map", "variable"])
 
 
 if __name__ == "__main__":
