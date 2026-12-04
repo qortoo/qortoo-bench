@@ -2,8 +2,9 @@
   "active_attempt": "47446052692-1",
   "attempts": {
     "47446052692-1": {
+      "detail": "measurement or publication failed; see attempt logs",
       "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/47446052692/attempts/1",
-      "status": "running"
+      "status": "failed"
     }
   },
   "event": {
@@ -38,5 +39,5 @@
   },
   "request_id": "manual-47446052692",
   "schema_version": 1,
-  "status": "running"
+  "status": "failed"
 }
