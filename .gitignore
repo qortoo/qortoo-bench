@@ -1,5 +1,6 @@
 /_sources/
 /results/
 /harnesses/rust/target/
+/harnesses/rust-snapshot/target/
 __pycache__/
 /._runtime/
