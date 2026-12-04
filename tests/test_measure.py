@@ -14,6 +14,7 @@ from comparison import (
     validate_measured_samples,
 )
 from suite_registry import load_suite
+from snapshot_contract import collect_samples
 
 
 class MeasureTests(unittest.TestCase):
@@ -27,6 +28,23 @@ class MeasureTests(unittest.TestCase):
             "rust_features": ["observability"],
         }
         self.counter_suite = load_suite(ROOT, self.lock, "counter")
+
+    def test_snapshot_summary_excludes_warmup_and_preserves_frame_bytes(self):
+        snapshot = load_suite(ROOT, self.lock, "snapshot")
+        _, contract, _ = snapshot
+        measured = []
+        for scenario in contract["scenarios"]:
+            lines = ["round\treader\treaders\tdatatype\tfixture\tcodec\tcompression\tframe_bytes\tsubscribe_ns"]
+            for r in range(11):
+                lines.append(f"{r}\t1\t1\t{scenario['workload'][0]}\t{scenario['fixture']}\tbitcode\t{scenario['compression']}\t33\t{r or 10000}")
+            warmup, *samples = collect_samples(lines, contract, scenario)
+            self.assertTrue(warmup["warmup"])
+            measured.extend(samples)
+        stats = build_comparison_summary(measured, [snapshot], {})["suites"][0]["scenarios"]
+        self.assertEqual(len(stats), 4)
+        self.assertEqual(stats[0]["rust"]["median"], 5.5)
+        self.assertEqual(stats[0]["frame_bytes"], 33)
+        self.assertNotIn("go", stats[0])
 
     def test_compute_statistics_known_values(self):
         values = [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0]

@@ -28,7 +28,8 @@ from comparison import (
     generate_markdown_report,
     validate_measured_samples,
 )
-from suite_registry import VALIDATORS, load_suite, select_suites
+from snapshot_contract import collect_samples
+from suite_registry import CENTRAL_VALIDATORS, MAP_MINIMUM_REVISIONS, includes_revision, load_suite, select_suites
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,13 +42,13 @@ def main():
     parser.add_argument("--lock-file", type=Path, default=ROOT / "sources.lock.json")
     parser.add_argument("--run-id", help="unique run/attempt identity for central execution")
     parser.add_argument("--environment", type=Path, help="environment captured on the measurement host")
-    parser.add_argument("--suite", action="append", choices=sorted(VALIDATORS), help="suite to measure; repeat to select several (default: all)")
+    parser.add_argument("--suite", action="append", choices=sorted(CENTRAL_VALIDATORS), help="suite to measure; repeat to select several (default: all)")
     args = parser.parse_args()
 
     lock_path = args.lock_file.resolve()
     lock_path.relative_to(ROOT)
     lock = json.loads(lock_path.read_text())
-    names = list(dict.fromkeys(args.suite or sorted(VALIDATORS)))
+    names = list(dict.fromkeys(args.suite or sorted(CENTRAL_VALIDATORS)))
     resolved = [load_suite(ROOT, lock, name) for name in names]
 
     input_paths = [lock_path, ROOT / "components.json"]
@@ -117,7 +118,15 @@ def main():
     try:
         run("unit-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"])
         prepare_sources(ROOT, lock, args.source_root, run)
-        names = select_suites(ROOT, args.suite)
+        paired = [name for name in names if name != "snapshot"]
+        names = select_suites(ROOT, paired if args.suite else None) if paired else []
+        if any(suite["id"] == "snapshot" for suite, _, _ in resolved):
+            if includes_revision(ROOT, "rust", MAP_MINIMUM_REVISIONS["rust"]):
+                names.append("snapshot")
+            elif args.suite:
+                raise ValueError("Snapshot suite requires a Rust SDK with Map subscriptions and tombstone collection")
+            else:
+                print("Snapshot suite unavailable at the selected Rust SDK revision", flush=True)
         resolved = [item for item in resolved if item[0]["id"] in names]
         metadata["suite_ids"] = names
         inputs["suites"] = [item for item in inputs["suites"] if item["suite"]["id"] in names]
@@ -127,9 +136,11 @@ def main():
         metadata["build_dependencies"] = inputs["build_dependencies"] = json.loads((output / "build-dependencies.json").read_text())
         (output / "run-inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
 
+        paired_suites = [item for item in resolved if "go" in item[0]["implementations"]]
         # 1. Warmup round (1 discarded round per implementation/scenario)
-        print("Executing discarded warmup rounds...", flush=True)
-        for suite, contract, contract_path in resolved:
+        if paired_suites:
+            print("Executing discarded SDK operation warmup rounds...", flush=True)
+        for suite, contract, contract_path in paired_suites:
             suite_id = suite["id"]
             for scenario in contract["scenarios"]:
                 sc_id = scenario["id"]
@@ -139,17 +150,18 @@ def main():
                     label = f"{suite_id}-{impl}-warmup-{sc_id}"
                     run(label, [str(binary), str(contract_path), "full", sc_id])
                     sample = json.loads((output / f"{label}.stdout.log").read_text())
-                    VALIDATORS[suite_id].validate_sample(sample, contract, scenario, impl, "full")
+                    CENTRAL_VALIDATORS[suite_id].validate_sample(sample, contract, scenario, impl, "full")
                     sample["warmup"] = True
                     warmup_samples.append(sample)
 
         # 2. Measured rounds (10 rounds with interleaved implementation order)
         num_rounds = 10
-        print(f"Executing {num_rounds} measured rounds with interleaved implementation order...", flush=True)
-        for r in range(num_rounds):
+        if paired_suites:
+            print(f"Executing {num_rounds} measured rounds with interleaved implementation order...", flush=True)
+        for r in range(num_rounds if paired_suites else 0):
             order = ("rust", "go") if (r % 2 == 0) else ("go", "rust")
             print(f"  Round {r + 1}/{num_rounds} (order: {' -> '.join(order)})", flush=True)
-            for suite, contract, contract_path in resolved:
+            for suite, contract, contract_path in paired_suites:
                 suite_id = suite["id"]
                 for scenario in contract["scenarios"]:
                     sc_id = scenario["id"]
@@ -159,10 +171,25 @@ def main():
                         label = f"{suite_id}-{impl}-full-{sc_id}-r{r:02d}"
                         run(label, [str(binary), str(contract_path), "full", sc_id])
                         sample = json.loads((output / f"{label}.stdout.log").read_text())
-                        VALIDATORS[suite_id].validate_sample(sample, contract, scenario, impl, "full")
+                        CENTRAL_VALIDATORS[suite_id].validate_sample(sample, contract, scenario, impl, "full")
                         sample["round_index"] = r
                         sample["warmup"] = False
                         measured_samples.append(sample)
+
+        for suite, contract, _ in resolved:
+            if suite["id"] != "snapshot":
+                continue
+            adapter = suite["implementations"]["rust"]
+            binary = binaries[("rust", adapter["harness"], adapter["executable"])]
+            for scenario in contract["scenarios"]:
+                print(f"Measuring Rust snapshot subscriptions: {scenario['id']}", flush=True)
+                label = f"snapshot-rust-{scenario['id']}"
+                run(label, [str(binary), "--include-warmup", contract["codec"], scenario["compression"],
+                            str(contract["readers"]), *scenario["workload"]])
+                with (output / f"{label}.stdout.log").open() as stdout:
+                    warmup, *measured = collect_samples(stdout, contract, scenario)
+                warmup_samples.append(warmup)
+                measured_samples.extend(measured)
 
         for name, source in lock["sources"].items():
             validate_source(ROOT / "_sources" / name, source["sha"])

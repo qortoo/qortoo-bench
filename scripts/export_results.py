@@ -13,7 +13,7 @@ import tarfile
 
 from comparison import build_comparison_summary, validate_measured_samples
 from contract_support import require
-from suite_registry import VALIDATORS
+from suite_registry import CENTRAL_VALIDATORS, suite_protocol
 
 ACTION = {
     "repository": "benchmark-action/github-action-benchmark",
@@ -73,7 +73,17 @@ def series_definition(suite, contract, inputs, metadata, environment):
         "source_repositories": {name: source["repository"] for name, source in inputs["sources"].items()},
     }
     if "build_dependencies" in inputs:
-        result["build_dependencies"] = inputs["build_dependencies"]
+        dependencies = inputs["build_dependencies"]
+        snapshot = next((item["suite"] for item in inputs["suites"] if item["suite"]["id"] == "snapshot"), None)
+        if snapshot is not None:
+            directories = sorted({item["suite"]["implementations"]["rust"]["harness"] for item in inputs["suites"]})
+            name = f"rust-{directories.index(snapshot['implementations']['rust']['harness'])}.lock"
+            if suite["id"] == "snapshot":
+                # Use the same identity whether measured alone or alongside the SDK operation suites.
+                dependencies = {"rust-0.lock": dependencies[name]}
+            else:
+                dependencies = {key: sha for key, sha in dependencies.items() if key != name}
+        result["build_dependencies"] = dependencies
     return result
 
 
@@ -124,11 +134,12 @@ def validate_run(run_dir, environment, channel, run_url, raw):
     for item in inputs["suites"]:
         suite, contract = item["suite"], item["contract"]
         name = suite["id"]
-        require(name in VALIDATORS, "unsupported suite")
-        VALIDATORS[name].validate_contract(contract)
+        require(name in CENTRAL_VALIDATORS, "unsupported suite")
+        CENTRAL_VALIDATORS[name].validate_contract(contract)
         require(contract["id"].split("/")[0] == name, "suite/contract mismatch")
-        require(set(suite["implementations"]) == {"rust", "go"}, "unsupported implementations")
-        require(suite["metric"] == {"id": "latency", "unit": "ns/op", "direction": "smaller"}, "unsupported SDK metric")
+        implementations, metric = suite_protocol(name)
+        require(set(suite["implementations"]) == implementations, "unsupported implementations")
+        require(suite["metric"] == metric, "unsupported SDK metric")
         require(contract["execution"]["warmup_rounds"] == 1 and contract["execution"]["measured_rounds"] == 10, "unsupported round protocol")
         resolved.append((suite, contract, None))
         for scenario in contract["scenarios"]:
@@ -144,7 +155,7 @@ def validate_run(run_dir, environment, channel, run_url, raw):
             suite, contract = by_contract[sample["contract_id"]]
             scenario = next((s for s in contract["scenarios"] if s["id"] == sample["scenario"]), None)
             require(scenario is not None and sample["implementation"] in suite["implementations"], "unexpected sample case")
-            VALIDATORS[suite["id"]].validate_sample(sample, contract, scenario, sample["implementation"], "full")
+            CENTRAL_VALIDATORS[suite["id"]].validate_sample(sample, contract, scenario, sample["implementation"], "full")
             require(sample.get("warmup") is is_warmup, "warmup flag mismatch")
             if is_warmup:
                 key = (contract["id"], scenario["id"], sample["implementation"])
@@ -201,6 +212,8 @@ def export_run(run_dir, output, environment, channel="exploratory", run_url=None
             for impl in sorted(suite["implementations"]):
                 rows.append({"name": f"{case['scenario_id']}/impl={impl}", "unit": suite["metric"]["unit"],
                              "direction": suite["metric"]["direction"], "value": case[impl]["median"], "stddev": case[impl]["stddev"]})
+            if suite["id"] == "snapshot":
+                rows.append({"name": f"{case['scenario_id']}/frame", "unit": "B", "direction": "smaller", "value": case["frame_bytes"]})
         tool, metrics = action_metrics(rows, {**provenance, "series_id": series_id, "contract_id": contract["id"], "contract_sha256": identity(contract)})
         metric_path = f"metrics/{suite['id']}.json"
         files[metric_path] = json_bytes(metrics)

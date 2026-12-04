@@ -124,12 +124,17 @@ struct Run<'a> {
     codec: &'a str,
     compression: &'a str,
     readers: usize,
+    include_warmup: bool,
 }
 
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let args: Vec<_> = args.iter().map(String::as_str).collect();
-    let [codec, compression, readers, workload @ ..] = args.as_slice() else {
+    let (include_warmup, args) = match args.as_slice() {
+        ["--include-warmup", rest @ ..] => (true, rest),
+        rest => (false, rest),
+    };
+    let [codec, compression, readers, workload @ ..] = args else {
         panic!(
             "usage: qortoo-bench-snapshot <bitcode|postcard> <none|zstd1> <readers> <workload> [fixture arguments]"
         );
@@ -156,6 +161,7 @@ fn main() {
         codec,
         compression,
         readers,
+        include_warmup,
     };
     match workload {
         ["counter", fixture @ ("empty" | "small" | "wide")] => {
@@ -283,6 +289,7 @@ fn measure<D: Datatype + Sync>(
         codec,
         compression,
         readers,
+        include_warmup,
     } = run;
     let readers = *readers;
     let logical_bytes = source.get_state_bytes();
@@ -329,7 +336,7 @@ fn measure<D: Datatype + Sync>(
         });
         assert_eq!(timings.exchanges.load(Relaxed), readers as u64);
         assert_eq!(timings.applications.load(Relaxed), readers as u64);
-        if round != 0 {
+        if *include_warmup || round != 0 {
             let start = intervals.iter().map(|(start, _)| *start).min().unwrap();
             let end = intervals.iter().map(|(_, end)| *end).max().unwrap();
             for (reader, (begin, finish)) in intervals.into_iter().enumerate() {
