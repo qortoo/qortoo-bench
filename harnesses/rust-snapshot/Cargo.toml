@@ -1,0 +1,10 @@
+[package]
+name = "qortoo-bench-snapshot"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+qortoo = { path = "../../_sources/rust", features = ["snapshot-postcard"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }

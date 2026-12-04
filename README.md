@@ -57,6 +57,13 @@ final value, and the final live count.
 Each run saves stdout/stderr logs, `run-inputs.json`, validated `samples.json`,
 and `metadata.json` in gitignored `results/<run-id>/`.
 
+## Explore snapshot lifecycle benchmarks
+
+The [snapshot benchmark guide](docs/snapshot-measurement.md) defines creation,
+restoration, and release measurements across datatypes. Its runnable Rust
+runner compares codec, compression, and concurrent readership during Counter,
+Variable, and Map subscription.
+
 ## Run full measurements
 
 To run full budget multi-round comparative benchmarks on the same host:
