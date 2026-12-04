@@ -59,6 +59,13 @@ isolated stage results.
 
 ## Run the subscription benchmark
 
+The [central benchmark](central-workflow.md) runs the [Snapshot subscription contract](../contracts/snapshot.json)
+against supported Rust SDK revisions. It uses one reader and Bitcode for Counter wide without
+compression, 1 MiB of pseudorandom Variable JSON with Zstd1, and a Zstd1 Map with 10,000 live keys
+and either zero or 10,000 deletion records. Each workload runs in its own process. The official
+result reports median sync time across ten subscriptions after one warmup and complete frame bytes.
+The expanded matrix and internal lifecycle probes below can be run separately.
+
 The Rust harness uses the public SDK from `_sources/rust` and
 `LocalConnectivity`. The central Counter, Variable, and Map operation suites
 use their existing runner and dependency lock.

@@ -133,12 +133,15 @@ def build_harnesses(root, resolved, output_dir, env, go, run_fn):
         shutil.copyfile(root / "_sources/rust/Cargo.lock", harness / "Cargo.lock")
         run_fn(f"rust-lock-{number}", ["cargo", "update", "--workspace"], harness)
         preserve(harness / "Cargo.lock", f"rust-{number}.lock")
-        run_fn("rust-build", ["cargo", "build", "--release", "--locked", "--bins", *rust_feature], harness)
+        features = rust_feature if directory == "harnesses/rust" else []
+        label = "rust-build" if directory == "harnesses/rust" else "rust-snapshot-build"
+        run_fn(label, ["cargo", "build", "--release", "--locked", "--bins", *features], harness)
         rust_paths[directory] = harness
     for directory, executable in rust_adapters:
         binaries[("rust", directory, executable)] = rust_paths[directory] / "target/release" / executable
 
-    go_adapters = {(suite["implementations"]["go"]["harness"], suite["implementations"]["go"]["executable"]) for suite, _, _ in resolved}
+    go_adapters = {(adapter["harness"], adapter["executable"]) for suite, _, _ in resolved
+                   if (adapter := suite["implementations"].get("go")) is not None}
     go_paths = {}
     for number, directory in enumerate(sorted({directory for directory, _ in go_adapters})):
         harness = runtime / f"go-{number}"

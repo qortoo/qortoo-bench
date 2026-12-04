@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "snapshot",
+  "contract": "contracts/snapshot.json",
+  "implementations": {
+    "rust": {
+      "component": "rust-sdk",
+      "harness": "harnesses/rust-snapshot",
+      "executable": "qortoo-bench-snapshot"
+    }
+  },
+  "metric": {
+    "id": "latency",
+    "unit": "ns/sync",
+    "direction": "smaller"
+  }
+}

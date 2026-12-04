@@ -111,7 +111,7 @@ def build_comparison_summary(samples, resolved_suites, metadata):
     for sample in samples:
         suite_id = sample["contract_id"].split("/")[0]
         key = (suite_id, sample["scenario"], sample["implementation"])
-        grouped.setdefault(key, []).append(sample["ns_per_op"])
+        grouped.setdefault(key, []).append(sample)
 
     suites_summary = []
     for suite, contract, _ in resolved_suites:
@@ -119,9 +119,16 @@ def build_comparison_summary(samples, resolved_suites, metadata):
         scenarios_summary = []
         for scenario in contract["scenarios"]:
             sc_id = scenario["id"]
-            rust_latencies = grouped[(suite_id, sc_id, "rust")]
-            go_latencies = grouped[(suite_id, sc_id, "go")]
+            rust_samples = grouped[(suite_id, sc_id, "rust")]
+            rust_latencies = [sample["ns_per_op"] for sample in rust_samples]
             rust_stats = compute_statistics(rust_latencies)
+            if suite_id == "snapshot":
+                frame_sizes = {sample["frame_bytes"] for sample in rust_samples}
+                require(len(frame_sizes) == 1, "snapshot frame size varied within one scenario")
+                scenarios_summary.append({"scenario_id": sc_id, "budget": 1, "rust": rust_stats,
+                                          "frame_bytes": frame_sizes.pop()})
+                continue
+            go_latencies = [sample["ns_per_op"] for sample in grouped[(suite_id, sc_id, "go")]]
             go_stats = compute_statistics(go_latencies)
 
             diff_median = go_stats["median"] - rust_stats["median"]
@@ -220,6 +227,10 @@ def generate_markdown_report(summary, metadata):
                 lines.append(
                     f"| {sc['scenario_id']} | {size} | {sc['budget']:,} | {rust_med:.1f} | {go_med:.1f} | {diff:+.1f} | {ratio:.2f}x | {rust_std:.1f} | {go_std:.1f} |"
                 )
+        elif suite_id == "snapshot":
+            lines.extend(["| Scenario | Median sync (ms) | Frame (B) |", "| --- | ---: | ---: |"])
+            for sc in suite["scenarios"]:
+                lines.append(f"| {sc['scenario_id']} | {sc['rust']['median'] / 1_000_000:.3f} | {sc['frame_bytes']:,} |")
         lines.append("")
 
     return "\n".join(lines) + "\n"

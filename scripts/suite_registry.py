@@ -6,30 +6,35 @@ import subprocess
 
 import counter_contract
 import map_contract
+import snapshot_contract
 import variable_contract
 from contract_support import require
 
 VALIDATORS = {"counter": counter_contract, "map": map_contract, "variable": variable_contract}
+CENTRAL_VALIDATORS = {**VALIDATORS, "snapshot": snapshot_contract}
 MAP_MINIMUM_REVISIONS = {
     "rust": "9361c4ab4adf0b8c1e0ac0184f9e9da8df98797e",
     "go": "69e530916b86e27669b7c6f96c99286f50a4cb8a",
 }
 
 
+def includes_revision(root, component, sha):
+    git = ["git", "-C", str(root / "_sources" / component)]
+    known = subprocess.run([*git, "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True)
+    if known.returncode != 0:
+        return False
+    ancestor = subprocess.run([*git, "merge-base", "--is-ancestor", sha, "HEAD"], capture_output=True)
+    if ancestor.returncode == 1:
+        return False
+    ancestor.check_returncode()
+    return True
+
+
 def available_suites(root):
     """Use both SDK histories so old reproducible requests can still run."""
     suites = set(VALIDATORS)
-    for component, sha in MAP_MINIMUM_REVISIONS.items():
-        git = ["git", "-C", str(root / "_sources" / component)]
-        known = subprocess.run([*git, "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True)
-        if known.returncode != 0:
-            suites.remove("map")
-            break
-        ancestor = subprocess.run([*git, "merge-base", "--is-ancestor", sha, "HEAD"], capture_output=True)
-        if ancestor.returncode == 1:
-            suites.remove("map")
-            break
-        ancestor.check_returncode()
+    if not all(includes_revision(root, component, sha) for component, sha in MAP_MINIMUM_REVISIONS.items()):
+        suites.remove("map")
     return suites
 
 
@@ -45,7 +50,7 @@ def select_suites(root, requested):
 
 
 def load_suite(root, lock, name="counter"):
-    require(name in VALIDATORS, "unsupported suite")
+    require(name in CENTRAL_VALIDATORS, "unsupported suite")
     require(lock["profile"] == "release" and lock["rust_features"] == ["observability"], "unsupported SDK build configuration")
     components = json.loads((root / "components.json").read_text())
     suite = json.loads((root / f"suites/{name}.json").read_text())
@@ -65,15 +70,23 @@ def load_suite(root, lock, name="counter"):
     for component_name in registry:
         dependencies(component_name)
     require(suite["id"] == name, "suite identity mismatch")
-    require(set(suite["implementations"]) == {"rust", "go"}, "suite requires Rust and Go adapters")
+    implementations, metric = suite_protocol(name)
+    require(set(suite["implementations"]) == implementations, "unsupported suite adapters")
     for implementation, adapter in suite["implementations"].items():
         dependencies(adapter["component"])
         require(registry[adapter["component"]]["source"] == implementation, "adapter/source mismatch")
         require((root / adapter["harness"]).is_dir(), "missing harness directory")
         require(re.fullmatch(r"[a-z][a-z0-9_-]*", adapter["executable"]), "invalid executable name")
-    require(suite["implementations"]["rust"]["component"] in dependencies(suite["implementations"]["go"]["component"]), "Go adapter must depend on the Rust SDK")
-    require(suite["metric"] == {"id": "latency", "unit": "ns/op", "direction": "smaller"}, "unsupported suite metric")
+    if "go" in implementations:
+        require(suite["implementations"]["rust"]["component"] in dependencies(suite["implementations"]["go"]["component"]), "Go adapter must depend on the Rust SDK")
+    require(suite["metric"] == metric, "unsupported suite metric")
     path = root / suite["contract"]
     contract = json.loads(path.read_text())
-    VALIDATORS[name].validate_contract(contract)
+    CENTRAL_VALIDATORS[name].validate_contract(contract)
     return suite, contract, path
+
+
+def suite_protocol(name):
+    if name == "snapshot":
+        return {"rust"}, {"id": "latency", "unit": "ns/sync", "direction": "smaller"}
+    return {"rust", "go"}, {"id": "latency", "unit": "ns/op", "direction": "smaller"}

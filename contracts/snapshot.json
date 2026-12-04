@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "snapshot/v1",
+  "codec": "bitcode",
+  "readers": 1,
+  "execution": {
+    "warmup_rounds": 1,
+    "measured_rounds": 10
+  },
+  "scenarios": [
+    {
+      "id": "Counter-wide",
+      "compression": "none",
+      "workload": [
+        "counter",
+        "wide"
+      ],
+      "fixture": "wide",
+      "budget": 1
+    },
+    {
+      "id": "Variable-1MiB",
+      "compression": "zstd1",
+      "workload": [
+        "variable",
+        "1mib",
+        "random"
+      ],
+      "fixture": "1mib-random",
+      "budget": 1
+    },
+    {
+      "id": "Map-0-deletions",
+      "compression": "zstd1",
+      "workload": [
+        "map",
+        "random",
+        "reclaimed"
+      ],
+      "fixture": "random-reclaimed",
+      "budget": 1
+    },
+    {
+      "id": "Map-10000-deletions",
+      "compression": "zstd1",
+      "workload": [
+        "map",
+        "random",
+        "retained"
+      ],
+      "fixture": "random-retained",
+      "budget": 1
+    }
+  ]
+}

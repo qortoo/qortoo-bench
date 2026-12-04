@@ -104,12 +104,17 @@ and publication automation are part of the central workflow stage.
 
 ## Metric and series identity
 
-Current SDK metrics are latency in `ns/op`, smaller is better. The chart value is
+SDK operation metrics are latency in `ns/op`, smaller is better. The chart value is
 the median of ten **round means**, not the median of individual operation times.
 `range` describes standard deviation across those means. The saved p95 is the
 nearest-rank p95 of ten round means (therefore their maximum), not a request tail
 latency percentile. Warmup is excluded. The neutral summary preserves every
 statistic and the raw archive preserves each round.
+
+The Rust Snapshot suite reports median subscription latency in `ns/sync` and
+complete frame size in bytes. It uses one subscription per measured round and
+exports both metrics for each workload. The website displays latency in
+milliseconds and frame size in bytes.
 
 Series names are `<channel>/<suite>/<sha256>`. The digest covers the complete
 suite, canonical contract, protocol version, build profile/features, declared

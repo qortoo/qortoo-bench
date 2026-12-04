@@ -21,7 +21,7 @@ flowchart TD
 
 | Workflow | Trigger and output |
 | --- | --- |
-| [Central benchmark](../.github/workflows/benchmark.yml) | SDK main push or manual request. Successful official results are stored on `bench-data` and published on the [Performance page](https://qortoo.github.io/qortoo/docs/performance/). |
+| [Central benchmark](../.github/workflows/benchmark.yml) | SDK main push or manual request. Successful official results are stored on `bench-data` and published on the [Performance page](https://qortoo.github.io/qortoo/docs/performance/). Includes the Rust snapshot subscription suite on supported SDK revisions. |
 | [PR candidate benchmark](../.github/workflows/candidate.yml) | PR opened, reopened, or updated, after the SDK event workflow succeeds. Run titles start with `Candidate rust/go PR #…`. Base/head comparisons stay in the Actions summary and artifacts (30 days), without branch storage or official publication. |
 
 SDK callers skip documentation-only and repository metadata changes according to
