@@ -7,8 +7,9 @@
       "status": "failed"
     },
     "47499428523-1": {
+      "detail": "",
       "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/47499428523/attempts/1",
-      "status": "running"
+      "status": "published"
     }
   },
   "event": {
@@ -50,6 +51,7 @@
     }
   },
   "request_id": "rust-c3d395ae87eb7536dc01c531569b098660f64827",
+  "result_run_id": "47499428523-1",
   "schema_version": 1,
-  "status": "running"
+  "status": "published"
 }
