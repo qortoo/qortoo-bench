@@ -127,7 +127,9 @@ and library hashes remain in the run, so rebuilding a changed SDK does not creat
 a new series by itself.
 
 CPU/runner/OS, contract, metric unit/direction, or toolchain changes split series.
-Different series must not be presented as one comparable trend. SDK API path
+The Performance page may connect v1 and v2 points when the v2 result identifies
+the unchanged predecessor workload and the other measurement conditions match.
+Each point retains its original series ID, contract, and provenance. SDK API path
 differences include serialization, FFI, and runtime work, not pure binding overhead.
 Synthetic [server metrics](../tests/fixtures/server-metrics.json) demonstrate separate
 `customSmallerIsBetter` latency and `customBiggerIsBetter` throughput input files.

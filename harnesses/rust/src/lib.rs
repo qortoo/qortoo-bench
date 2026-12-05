@@ -34,3 +34,40 @@ trait LegacyClientOpen {
 }
 
 impl LegacyClientOpen for Client {}
+
+#[cfg(feature = "json-read")]
+pub fn measure_json<T>(
+    contract: &str,
+    scenario: &str,
+    profile: &str,
+    budget: u64,
+    datatype: &impl qortoo::Datatype,
+    expected: T,
+) -> serde_json::Value
+where
+    T: serde::de::DeserializeOwned + PartialEq + std::fmt::Debug,
+{
+    let mut bytes = Vec::new();
+    let start = std::time::Instant::now();
+    for _ in 0..budget {
+        bytes = std::hint::black_box(
+            serde_json::to_vec(&datatype.to_json().expect("read JSON")).expect("encode JSON"),
+        );
+    }
+    let elapsed = start.elapsed().as_nanos();
+    assert_eq!(
+        serde_json::from_slice::<T>(&bytes).expect("decode JSON"),
+        expected
+    );
+    serde_json::json!({
+        "schema_version": 1,
+        "contract_id": contract,
+        "scenario": scenario,
+        "profile": profile,
+        "implementation": "rust",
+        "operations": budget,
+        "elapsed_ns": elapsed,
+        "ns_per_op": elapsed as f64 / budget as f64,
+        "output_bytes": bytes.len(),
+    })
+}

@@ -181,6 +181,27 @@ def archive(files):
     return buffer.getvalue()
 
 
+def add_datatype_history(suite, contract, stats):
+    """Link identical workloads to the immutable predecessor contract."""
+    if suite["id"] == "snapshot" or contract["id"] != f"{suite['id']}/v2":
+        return
+    legacy = json.loads((Path(__file__).resolve().parents[1] / "contracts" / f"{suite['id']}.json").read_text())
+    # v2 adds a Map transaction width and Variable payload without changing
+    # the original timed cases. An edited fixture or budget breaks that link.
+    common = {key: value for key, value in legacy.items() if key not in {"id", "scenarios", "payloads"}}
+    same_fixture = all(contract.get(key) == value for key, value in common.items())
+    legacy_cases = {scenario["id"]: scenario for scenario in legacy["scenarios"]}
+    cases = {scenario["id"]: scenario for scenario in contract["scenarios"]}
+    legacy_payloads = {item["id"]: item for item in legacy.get("payloads", [])}
+    payloads = {item["id"]: item for item in contract.get("payloads", [])}
+    legacy_digest = identity(legacy)
+    for row in stats["scenarios"]:
+        case = cases[row["scenario_id"]]
+        payload = case.get("payload")
+        if same_fixture and legacy_cases.get(case["id"]) == case and legacy_payloads.get(payload) == payloads.get(payload):
+            row["previous_contract_sha256"] = legacy_digest
+
+
 def export_run(run_dir, output, environment, channel="exploratory", run_url=None):
     require(not output.exists(), "output already exists; use a new bundle directory")
     raw = {p.name: p.read_bytes() for p in sorted(run_dir.iterdir()) if p.is_file() and p.suffix in {".json", ".md", ".log", ".lock", ".mod", ".sum"}}
@@ -206,6 +227,7 @@ def export_run(run_dir, output, environment, channel="exploratory", run_url=None
     groups = []
     for (suite, contract, _), stats in zip(resolved, comparison["suites"]):
         definition = series_definition(suite, contract, inputs, metadata, environment)
+        add_datatype_history(suite, contract, stats)
         series_id = f"{channel}/{suite['id']}/{identity(definition)}"
         rows = []
         for case in stats["scenarios"]:

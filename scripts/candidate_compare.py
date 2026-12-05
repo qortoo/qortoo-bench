@@ -142,6 +142,7 @@ def execute(selection, output, smoke=False):
         selected.write_bytes(json_bytes(selection))
         rows = {leg: {'samples': [], 'warmup-samples': []} for leg in ('base', 'head')}
         common_suites = set(VALIDATORS)
+        datatype_version = 2
         for leg in ('base', 'head'):
             print(f'Preparing isolated {leg} SDKs...', flush=True)
             name = 'qortoo-candidate-' + uuid.uuid4().hex
@@ -151,15 +152,16 @@ def execute(selection, output, smoke=False):
                 ['docker', 'exec', name, 'python3', '/opt/harness/scripts/candidate_leg.py', 'prepare', '--leg', leg],
                 timeout=1800,
             ))
-            common_suites.intersection_update(available)
+            common_suites.intersection_update(available['suites'])
+            datatype_version = min(datatype_version, available['datatype_version'])
             command(['docker', 'pause', name])
         suite_names = sorted(common_suites)
-        print(f"Comparing suites available on both legs: {', '.join(suite_names)}", flush=True)
-        resolved = [load_suite(ROOT, selection['locks']['base'], suite) for suite in suite_names]
+        print(f"Comparing v{datatype_version} suites available on both legs: {', '.join(suite_names)}", flush=True)
+        resolved = [load_suite(ROOT, selection['locks']['base'], suite, datatype_version=datatype_version) for suite in suite_names]
         suite_args = [arg for suite in suite_names for arg in ('--suite', suite)]
         for name in containers.values():
             command(['docker', 'unpause', name])
-            command(['docker', 'exec', name, 'python3', '/opt/harness/scripts/candidate_leg.py', 'build', *suite_args], timeout=1800)
+            command(['docker', 'exec', name, 'python3', '/opt/harness/scripts/candidate_leg.py', 'build', '--datatype-version', str(datatype_version), *suite_args], timeout=1800)
             command(['docker', 'network', 'disconnect', 'bridge', name])
             command(['docker', 'pause', name])
         order = []

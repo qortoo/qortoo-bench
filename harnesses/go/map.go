@@ -19,13 +19,14 @@ type mapScenario struct {
 }
 
 type mapContract struct {
-	SchemaVersion int           `json:"schema_version"`
-	ID            string        `json:"id"`
-	Execution     execution     `json:"execution"`
-	Original      string        `json:"original"`
-	Replacement   string        `json:"replacement"`
-	JSONBytes     int           `json:"json_bytes"`
-	Scenarios     []mapScenario `json:"scenarios"`
+	SchemaVersion         int           `json:"schema_version"`
+	ID                    string        `json:"id"`
+	Execution             execution     `json:"execution"`
+	Original              string        `json:"original"`
+	Replacement           string        `json:"replacement"`
+	JSONBytes             int           `json:"json_bytes"`
+	TransactionOperations int           `json:"transaction_operations"`
+	Scenarios             []mapScenario `json:"scenarios"`
 }
 
 type mapEntry struct {
@@ -53,7 +54,7 @@ func init() {
 	executeMapRound = func(path, profile, scenario string) any {
 		var contract mapContract
 		readContractJSON(path, &contract)
-		require(contract.SchemaVersion == 1 && contract.ID == "map/v1", "unsupported Map contract")
+		require(contract.SchemaVersion == 1 && (contract.ID == "map/v1" || contract.ID == "map/v2"), "unsupported Map contract")
 		e := contract.Execution
 		require(!e.Realtime && !e.HandlerRegistered && e.MeasurementThreads == 1, "unsupported execution conditions")
 		for _, value := range []string{contract.Original, contract.Replacement} {
@@ -120,7 +121,7 @@ func timeMapCalls[T any](keys []string, call func(string) (T, bool, error), toSt
 	return elapsed, returned
 }
 
-func runMapRound(contract mapContract, scenario mapScenario, profile string) mapSample {
+func runMapRound(contract mapContract, scenario mapScenario, profile string) any {
 	operations := scenario.Budget
 	if profile == "smoke" {
 		operations = scenario.SmokeBudget
@@ -134,21 +135,42 @@ func runMapRound(contract mapContract, scenario mapScenario, profile string) map
 	mustMapCall(err)
 	defer m.Close()
 	seedMap(m, scenario.InitialEntries, contract.Original)
+	if scenario.Operation == "ToJSON" {
+		expected := make(map[string]string, scenario.InitialEntries)
+		for index := 0; index < scenario.InitialEntries; index++ {
+			expected[mapKey(2*index)] = contract.Original
+		}
+		return measureJSON(contract.ID, scenario.ID, profile, uint64(operations), m, expected)
+	}
+	keyCount := operations
+	if scenario.Operation == "Transaction" {
+		keyCount *= contract.TransactionOperations
+	}
 
 	offset := 0
 	if scenario.Operation == "Insert" {
 		offset = 1
 	}
-	keys := make([]string, operations)
-	for i := range keys {
-		keys[i] = mapKey(2*((i*37%operations)*scenario.InitialEntries/operations) + offset)
+	keys := make([]string, keyCount)
+	if scenario.Operation == "Put" {
+		require(keyCount%2 == 0, "Put requires insert/overwrite pairs")
+		pairs := keyCount / 2
+		for i := range pairs {
+			existing := 2 * ((i * 37 % pairs) * scenario.InitialEntries / pairs)
+			keys[2*i] = mapKey(existing + 1)
+			keys[2*i+1] = mapKey(existing)
+		}
+	} else {
+		for i := range keys {
+			keys[i] = mapKey(2*((i*37%keyCount)*scenario.InitialEntries/keyCount) + offset)
+		}
 	}
 
 	valueString := func(value any) string { return value.(string) }
 	var elapsed int64
 	var returned []*string
 	switch scenario.Operation {
-	case "Insert", "Overwrite":
+	case "Insert", "Overwrite", "Put":
 		elapsed, returned = timeMapCalls(keys, func(key string) (any, bool, error) {
 			return m.Put(key, contract.Replacement)
 		}, valueString)
@@ -160,6 +182,22 @@ func runMapRound(contract mapContract, scenario mapScenario, profile string) map
 		}, func(value string) string { return value })
 	case "Remove":
 		elapsed, returned = timeMapCalls(keys, m.Remove, valueString)
+	case "Transaction":
+		width := contract.TransactionOperations
+		start := time.Now()
+		for index := 0; index < operations; index++ {
+			batch := keys[index*width : (index+1)*width]
+			mustMapCall(m.Transaction("bench", func(tx *qortoo.Map) error {
+				for _, key := range batch {
+					if _, _, err := tx.Put(key, contract.Replacement); err != nil {
+						return err
+					}
+				}
+				return nil
+			}))
+		}
+		elapsed = time.Since(start).Nanoseconds()
+		returned = make([]*string, keyCount)
 	default:
 		panic("unknown Map operation")
 	}

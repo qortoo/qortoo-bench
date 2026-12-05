@@ -6,6 +6,7 @@ publish = false
 
 [features]
 map = []
+json-read = []
 
 [dependencies]
 qortoo = { path = "../../_sources/rust", features = ["observability"] }

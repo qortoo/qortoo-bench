@@ -114,7 +114,10 @@ def build_harnesses(root, resolved, output_dir, env, go, run_fn):
     runtime.mkdir(exist_ok=True)
     dependencies = {}
     with_map = any(suite["id"] == "map" for suite, _, _ in resolved)
-    rust_feature = ["--features", "map"] if with_map else []
+    features = ["map"] if with_map else []
+    if any(contract["id"].endswith("/v2") for _, contract, _ in resolved):
+        features.append("json-read")
+    rust_feature = ["--features", ",".join(features)] if features else []
     go_tags = ["-tags", "qortoo_map"] if with_map else []
 
     def preserve(path, name):

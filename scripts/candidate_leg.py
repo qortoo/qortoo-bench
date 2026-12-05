@@ -19,7 +19,7 @@ from central_inputs import environment
 from comparison import validate_measured_samples
 from contract_support import require
 from export_results import json_bytes
-from suite_registry import VALIDATORS, available_suites, load_suite, select_suites
+from suite_registry import VALIDATORS, available_suites, datatype_contract_version, load_suite, select_suites
 
 ROOT = Path('/work/repo')
 OUTPUT = Path('/results')
@@ -82,16 +82,18 @@ def prepare(leg):
     prepare_sources(ROOT, lock, None, call)
     unchanged(state)
     save(state)
-    print(json.dumps(sorted(available_suites(ROOT))))
+    print(json.dumps({"suites": sorted(available_suites(ROOT)), "datatype_version": datatype_contract_version(ROOT)}))
 
 
-def build(state, requested):
+def build(state, requested, version):
     unchanged(state)
     lock = state['lock']
     metadata, inputs, env = state['metadata'], state['inputs'], state['env']
     require(bool(requested), 'candidate build requires common suites')
     names = select_suites(ROOT, requested)
-    suites = [load_suite(ROOT, lock, name) for name in names]
+    require(version <= datatype_contract_version(ROOT), 'datatype contract requires newer SDKs')
+    state['datatype_version'] = version
+    suites = [load_suite(ROOT, lock, name, datatype_version=version) for name in names]
     metadata['suite_ids'] = names
     inputs['suites'] = [{'suite': suite, 'contract': contract} for suite, contract, _ in suites]
     for suite, _, contract_path in suites:
@@ -116,7 +118,7 @@ def build(state, requested):
 def sample(state, suite_id, scenario_id, impl, profile):
     unchanged(state)
     require(suite_id in state['metadata']['suite_ids'], 'suite is outside the common comparison')
-    suite, contract, path = load_suite(ROOT, state['lock'], suite_id)
+    suite, contract, path = load_suite(ROOT, state['lock'], suite_id, datatype_version=state['datatype_version'])
     scenario = next(item for item in contract['scenarios'] if item['id'] == scenario_id)
     adapter = suite['implementations'][impl]
     binary = state['binaries']['/'.join((impl, adapter['harness'], adapter['executable']))]
@@ -133,7 +135,7 @@ def finalize(state):
     for name, sha in state['metadata']['input_files_sha256'].items():
         require(checksum(ROOT / name) == sha, 'candidate inputs changed')
     samples = json.loads((OUTPUT / 'samples.json').read_text())
-    suites = [load_suite(ROOT, state['lock'], name) for name in state['metadata']['suite_ids']]
+    suites = [load_suite(ROOT, state['lock'], name, datatype_version=state['datatype_version']) for name in state['metadata']['suite_ids']]
     validate_measured_samples(samples, suites, expected_rounds=10, expected_profile='full')
     state['metadata'].update(status='passed', validated_samples=len(samples), performance_baseline=False,
                              completed_at_utc=datetime.now(timezone.utc).isoformat())
@@ -145,6 +147,7 @@ def main():
     parser.add_argument('operation', choices=['prepare', 'build', 'sample', 'finalize'])
     parser.add_argument('--leg', choices=['base', 'head'])
     parser.add_argument('--suite', action='append')
+    parser.add_argument('--datatype-version', type=int, choices=[1, 2], default=1)
     parser.add_argument('--scenario')
     parser.add_argument('--implementation', choices=['rust', 'go'])
     parser.add_argument('--profile', choices=['full', 'smoke'], default='full')
@@ -153,7 +156,7 @@ def main():
         if args.operation == 'prepare':
             prepare(args.leg)
         elif args.operation == 'build':
-            build(json.loads(STATE.read_text()), args.suite)
+            build(json.loads(STATE.read_text()), args.suite, args.datatype_version)
         elif args.operation == 'sample':
             require(args.suite is not None and len(args.suite) == 1, 'sample requires one suite')
             sample(json.loads(STATE.read_text()), args.suite[0], args.scenario, args.implementation, args.profile)

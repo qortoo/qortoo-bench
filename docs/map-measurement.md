@@ -1,6 +1,14 @@
 # Map measurement contract
 
-The [Map contract](../contracts/map.json) measures four public SDK operations
+The [current Map contract](../contracts/map-v2.json) measures Put, Get, Remove,
+Transaction, and ToJSON at the original initial entry counts. In each Put round,
+a call inserts a new key, then the next overwrites its neighboring live key.
+A full round has 32 pairs and a smoke round has two. Each call counts as one
+operation. The validator verifies previous values, the new values, and growth
+by half the call count. One transaction overwrites ten distinct keys and commits once. One ToJSON call serializes the
+whole seeded Map. JSON content is checked independently of key order.
+
+The [legacy Map contract](../contracts/map.json) measures four public SDK workloads
 in Rust and Go. Insert uses an absent key, Overwrite replaces an existing
 value, Get reads an existing value, and Remove deletes an existing entry.
 Each operation runs at 1,000, 10,000, and 100,000 initial live entries. Both

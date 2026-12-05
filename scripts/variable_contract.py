@@ -4,7 +4,7 @@ import json
 import math
 import re
 
-from contract_support import positive, require
+from contract_support import positive, require, validate_json_read
 
 OPERATIONS = {"Set", "Get", "Transaction", "SyncLocal"}
 
@@ -19,7 +19,7 @@ def payload(sequence, size):
 
 def validate_contract(contract):
     require(set(contract) == {"schema_version", "id", "transaction_operations", "max_payload_bytes_per_chunk", "execution", "payloads", "scenarios"}, "unknown/missing Variable field")
-    require(contract["schema_version"] == 1 and contract["id"] == "variable/v1", "unsupported Variable contract")
+    require(contract["schema_version"] == 1 and contract["id"] in {"variable/v1", "variable/v2"}, "unsupported Variable contract")
     require(positive(contract["transaction_operations"]), "invalid transaction size")
     require(positive(contract["max_payload_bytes_per_chunk"]), "invalid payload envelope")
     execution = contract["execution"]
@@ -35,16 +35,25 @@ def validate_contract(contract):
         payload(0, spec["json_bytes"])
         payloads[spec["id"]] = spec["json_bytes"]
     require(bool(payloads), "missing payloads")
+    expected = {(operation, data) for operation in OPERATIONS for data in payloads}
+    if contract["id"] == "variable/v2":
+        require(payloads.get("1MiB") == 1048576, "missing 1 MiB JSON read")
+        expected = {(operation, data) for operation, data in expected
+                    if operation != "SyncLocal" and data != "1MiB"}
+        expected.update(("ToJSON", data) for data in payloads)
     seen = set()
     for scenario in contract["scenarios"]:
         require(set(scenario) == {"id", "operation", "payload", "budget", "smoke_budget", "reset_every"}, "unknown/missing case field")
         name, data = scenario["operation"], scenario["payload"]
-        require(name in OPERATIONS and data in payloads, "unsupported operation/payload")
+        require((name, data) in expected, "unsupported operation/payload")
         require(scenario["id"] == f"{name}-{data}" and (name, data) not in seen, "invalid/duplicate case")
         seen.add((name, data))
         require(positive(scenario["budget"]) and positive(scenario["smoke_budget"]) and scenario["smoke_budget"] <= scenario["budget"], "invalid budget")
         multiplier = contract["transaction_operations"] if name == "Transaction" else 1
         require(scenario["budget"] * multiplier < 10**16, "sequence exceeds fixed width")
+        if name == "ToJSON":
+            require(scenario["reset_every"] is None, "ToJSON does not reset")
+            continue
         if name == "Get":
             require(scenario["reset_every"] is None, "Get does not reset")
             writes = 0
@@ -52,12 +61,15 @@ def validate_contract(contract):
             require(positive(scenario["reset_every"]) and scenario["smoke_budget"] > scenario["reset_every"], "smoke must exercise reset")
             writes = scenario["reset_every"] * multiplier
         require((writes + 1) * payloads[data] <= contract["max_payload_bytes_per_chunk"], "serialized payload envelope exceeded")
-    require(seen == {(operation, data) for operation in OPERATIONS for data in payloads}, "missing Variable cases")
+    require(seen == expected, "missing Variable cases")
 
 
 def validate_sample(sample, contract, scenario, implementation, profile):
     budget = scenario["smoke_budget"] if profile == "smoke" else scenario["budget"]
     spec = next(p for p in contract["payloads"] if p["id"] == scenario["payload"])
+    if scenario["operation"] == "ToJSON":
+        validate_json_read(sample, contract, scenario, implementation, profile, spec["json_bytes"])
+        return
     require(sample["schema_version"] == 1 and sample["contract_id"] == contract["id"], "sample contract mismatch")
     require(sample["scenario"] == scenario["id"] and sample["profile"] == profile and sample["implementation"] == implementation, "sample identity mismatch")
     require(sample["operations"] == budget and sample["payload_id"] == spec["id"] and sample["payload_json_bytes"] == spec["json_bytes"], "payload/budget mismatch")

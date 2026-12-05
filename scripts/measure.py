@@ -29,7 +29,7 @@ from comparison import (
     validate_measured_samples,
 )
 from snapshot_contract import collect_samples
-from suite_registry import CENTRAL_VALIDATORS, MAP_MINIMUM_REVISIONS, includes_revision, load_suite, select_suites
+from suite_registry import CENTRAL_VALIDATORS, MAP_MINIMUM_REVISIONS, datatype_contract_version, includes_revision, load_suite, select_suites
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +56,8 @@ def main():
         input_paths.append(args.environment.resolve())
     for suite, contract, contract_path in resolved:
         input_paths.extend([ROOT / f"suites/{suite['id']}.json", contract_path])
+        if suite["id"] != "snapshot":
+            input_paths.append(ROOT / "contracts" / f"{suite['id']}-v2.json")
     input_hashes = {str(p.relative_to(ROOT)): checksum(p) for p in input_paths}
 
     env = setup_environment(lock)
@@ -127,9 +129,10 @@ def main():
                 raise ValueError("Snapshot suite requires a Rust SDK with Map subscriptions and tombstone collection")
             else:
                 print("Snapshot suite unavailable at the selected Rust SDK revision", flush=True)
-        resolved = [item for item in resolved if item[0]["id"] in names]
+        version = datatype_contract_version(ROOT)
+        resolved = [load_suite(ROOT, lock, name, datatype_version=version) for name in names]
         metadata["suite_ids"] = names
-        inputs["suites"] = [item for item in inputs["suites"] if item["suite"]["id"] in names]
+        inputs["suites"] = [{"suite": suite, "contract": contract} for suite, contract, _ in resolved]
         metadata["native_sdk"] = stage_native_sdk(ROOT, env, run)
         validate_compatibility(ROOT, go, run)
         binaries = build_harnesses(ROOT, resolved, output, env, go, run)

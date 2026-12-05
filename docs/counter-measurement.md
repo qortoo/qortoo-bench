@@ -1,5 +1,11 @@
 # Counter measurement contract
 
+The [current Counter contract](../contracts/counter-v2.json) measures IncreaseBy,
+GetValue, Transaction, and ToJSON. The typed operations retain their original
+timing. ToJSON reads a seeded integer (12,345 or minimum int64) and times the
+public SDK read through JSON byte output. The v1 workloads below describe the
+historical contract.
+
 The Counter suite defines the workload shared by the Rust SDK and Go binding.
 Its executable contract is [`contracts/counter.json`](../contracts/counter.json).
 Both harnesses load that file at runtime; budgets and reset intervals are not

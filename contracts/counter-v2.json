@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "counter/v2",
+  "transaction_operations": 10,
+  "max_counters_per_client": 100,
+  "execution": {
+    "realtime": false,
+    "handler_registered": false,
+    "measurement_threads": 1,
+    "warmup_rounds": 1,
+    "measured_rounds": 10,
+    "smoke_warmup_rounds": 0,
+    "smoke_rounds": 1
+  },
+  "scenarios": [
+    {
+      "id": "IncreaseBy",
+      "budget": 200000,
+      "smoke_budget": 50001,
+      "reset_every": 50000
+    },
+    {
+      "id": "GetValue",
+      "budget": 2000000,
+      "smoke_budget": 1000,
+      "reset_every": null
+    },
+    {
+      "id": "Transaction",
+      "budget": 20000,
+      "smoke_budget": 5001,
+      "reset_every": 5000
+    },
+    {
+      "id": "ToJSON-Ordinary",
+      "budget": 100000,
+      "smoke_budget": 100,
+      "reset_every": null
+    },
+    {
+      "id": "ToJSON-MinInt64",
+      "budget": 100000,
+      "smoke_budget": 100,
+      "reset_every": null
+    }
+  ]
+}

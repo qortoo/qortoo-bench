@@ -71,10 +71,11 @@ outside each harness's recorded timing boundaries.
 Each leg runs one discarded warmup and ten measured rounds for every scenario and
 implementation, with the existing workload budgets and validators. Base/head are
 adjacent for each case; their order reverses each measured round. Rust/Go order
-also reverses each round. Both legs use the same suites. Map is included when
-both SDK pairs support it, for 580 measured samples and 58 warmup samples per
-leg. Counter and Variable alone have 340 measured samples and 34 warmups per
-leg. Both legs share a host and resource limits. Shared runner load can still
+also reverses each round. Both legs use the same suite and contract versions. If both SDK pairs
+support the shared JSON API, they use v2 with 660 measured samples and 66 warmup
+samples per leg. Otherwise they use v1, with 580 measured samples and 58 warmups
+when both pairs support Map, or 340 measured samples and 34 warmups for Counter
+and Variable only. Both legs share a host and resource limits. Shared runner load can still
 affect observations.
 
 Actual dependency lockfiles and hashes are retained for each leg. Different SDK
