@@ -15,7 +15,7 @@ import tempfile
 from central_inputs import REPOSITORIES, resolve
 from contract_support import require
 from export_results import ACTION, digest, export_run, json_bytes
-from suite_registry import VALIDATORS
+from suite_registry import CENTRAL_VALIDATORS
 from bench_requests import load as load_request, finish as finish_request
 from data_store import command, git_credentials
 
@@ -42,8 +42,9 @@ def verify_bundle(bundle, expected):
         require(manifest[key] == expected[key], f"publication context mismatch: {key}")
     require(manifest.get("request") == expected.get("request"), "publication request mismatch")
     require(manifest["harness_dirty"] is False and manifest["performance_baseline"] is True, "not an official baseline")
+    allowed_files = {"summary.json", "raw.tar.gz"} | {f"metrics/{suite}.json" for suite in CENTRAL_VALIDATORS}
     for name, sha in manifest["files_sha256"].items():
-        require(name in {"summary.json", "raw.tar.gz"} | {f"metrics/{suite}.json" for suite in VALIDATORS}, "unexpected bundle file")
+        require(name in allowed_files, "unexpected bundle file")
         path = bundle / name
         require(path.stat().st_size <= LIMIT and digest(path.read_bytes()) == sha, f"bundle hash mismatch: {name}")
     with tempfile.TemporaryDirectory(prefix="verify-bench-") as td:

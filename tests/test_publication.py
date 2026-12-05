@@ -8,8 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from central_inputs import resolve
-from export_results import export_run, json_bytes
+from export_results import digest, export_run, json_bytes
 from publish_results import append_bundle, command, latest_eligible, publish, read_json, verify_bundle
+from snapshot_contract import collect_samples
+from suite_registry import load_suite
 import test_export_results as export_tests
 
 
@@ -62,6 +64,40 @@ class PublicationTests(unittest.TestCase):
         (f.output / "link.json").symlink_to(f.output / "summary.json")
         with self.assertRaisesRegex(ValueError, "symlink"):
             verify_bundle(f.output, self.expected)
+
+    def test_rebuilds_and_indexes_an_official_snapshot_bundle(self):
+        f = self.fixture
+        lock = read_json(ROOT / "sources.lock.json")
+        f.suite, f.contract, _ = load_suite(ROOT, lock, "snapshot")
+        f.inputs["suites"] = [{"suite": f.suite, "contract": f.contract}]
+        f.samples, f.warmup = [], []
+        for scenario in f.contract["scenarios"]:
+            lines = ["round\treader\treaders\tdatatype\tfixture\tcodec\tcompression\tframe_bytes\tsubscribe_ns"]
+            for round_number in range(11):
+                lines.append(
+                    f"{round_number}\t1\t1\t{scenario['workload'][0]}\t{scenario['fixture']}\tbitcode\t"
+                    f"{scenario['compression']}\t100\t1000"
+                )
+            warmup, *samples = collect_samples(lines, f.contract, scenario)
+            f.warmup.append(warmup)
+            f.samples.extend(samples)
+        f.write("run-inputs.json", f.inputs)
+        f.write("samples.json", f.samples)
+        f.write("warmup-samples.json", f.warmup)
+        f.metadata.update(suite_ids=["snapshot"], validated_samples=len(f.samples),
+                          run_inputs_sha256=digest((f.run / "run-inputs.json").read_bytes()))
+        f.refresh_metadata()
+
+        bundle = f.root / "snapshot-bundle"
+        export_run(f.run, bundle, f.environment, "official", self.url)
+        manifest = verify_bundle(bundle, self.expected)
+        data = f.root / "snapshot-data"
+        data.mkdir()
+        self.assertTrue(append_bundle(data, bundle, manifest, [123, 1], self.action, lambda *args: True))
+        metrics = read_json(data / "runs" / f.run.name / "metrics/snapshot.json")
+        self.assertEqual(len(metrics), 8)
+        self.assertEqual({metric["unit"] for metric in metrics}, {"B", "ns/sync"})
+        self.assertEqual(read_json(data / "index.json")["latest"][manifest["groups"][0]["name"]]["run_id"], f.run.name)
 
     def test_atomic_data_commit_and_identical_retry_do_not_duplicate_history(self):
         f = self.fixture
