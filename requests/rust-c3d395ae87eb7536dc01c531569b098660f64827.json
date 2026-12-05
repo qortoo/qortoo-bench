@@ -1,10 +1,14 @@
 {
-  "active_attempt": "47497912207-1",
+  "active_attempt": "47499428523-1",
   "attempts": {
     "47497912207-1": {
       "detail": "measurement or publication failed; see attempt logs",
       "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/47497912207/attempts/1",
       "status": "failed"
+    },
+    "47499428523-1": {
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/47499428523/attempts/1",
+      "status": "running"
     }
   },
   "event": {
@@ -47,5 +51,5 @@
   },
   "request_id": "rust-c3d395ae87eb7536dc01c531569b098660f64827",
   "schema_version": 1,
-  "status": "failed"
+  "status": "running"
 }
