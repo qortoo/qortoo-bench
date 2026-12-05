@@ -227,6 +227,33 @@ fn main() {
         .iter()
         .find(|s| s.id == args[3])
         .expect("scenario must exist in contract");
+    #[cfg(feature = "json-read")]
+    if let Some(value) = match scenario.id.as_str() {
+        "ToJSON-Ordinary" => Some(12345),
+        "ToJSON-MinInt64" => Some(i64::MIN),
+        _ => None,
+    } {
+        let client = new_client();
+        let counter = new_counter(&client, "json-counter");
+        assert_eq!(counter.increase_by(value).unwrap(), value);
+        let budget = if args[2] == "smoke" {
+            scenario.smoke_budget
+        } else {
+            scenario.budget
+        };
+        println!(
+            "{}",
+            qortoo_bench_sdk::measure_json(
+                &contract.id,
+                &scenario.id,
+                &args[2],
+                budget,
+                &counter,
+                value
+            )
+        );
+        return;
+    }
     let sample = run_round(&contract, scenario, &args[2]);
     println!(
         "{}",

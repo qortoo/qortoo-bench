@@ -21,7 +21,7 @@ func main() {
 	if err := json.Unmarshal(data, &identity); err != nil {
 		panic(err)
 	}
-	if identity.ID == "map/v1" {
+	if strings.HasPrefix(identity.ID, "map/") {
 		require(executeMapRound != nil, "Map adapter requires Map-capable SDKs")
 		if err := json.NewEncoder(os.Stdout).Encode(executeMapRound(os.Args[1], os.Args[2], os.Args[3])); err != nil {
 			panic(err)
@@ -32,7 +32,13 @@ func main() {
 		c := loadVariableContract(os.Args[1])
 		for _, s := range c.Scenarios {
 			if s.ID == os.Args[3] {
-				if err := json.NewEncoder(os.Stdout).Encode(runVariableRound(c, s, os.Args[2])); err != nil {
+				var result any
+				if s.Operation == "ToJSON" {
+					result = variableJSONRound(c, s, os.Args[2])
+				} else {
+					result = runVariableRound(c, s, os.Args[2])
+				}
+				if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
 					panic(err)
 				}
 				return
@@ -43,7 +49,13 @@ func main() {
 	c := loadCounterContract(os.Args[1])
 	for _, s := range c.Scenarios {
 		if s.ID == os.Args[3] {
-			if err := json.NewEncoder(os.Stdout).Encode(runCounterRound(c, s, os.Args[2])); err != nil {
+			var result any
+			if strings.HasPrefix(s.ID, "ToJSON-") {
+				result = counterJSONRound(c, s, os.Args[2])
+			} else {
+				result = runCounterRound(c, s, os.Args[2])
+			}
+			if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
 				panic(err)
 			}
 			return

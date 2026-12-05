@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "id": "map/v2",
+  "execution": {
+    "realtime": false,
+    "handler_registered": false,
+    "measurement_threads": 1,
+    "warmup_rounds": 1,
+    "measured_rounds": 10,
+    "smoke_warmup_rounds": 0,
+    "smoke_rounds": 1
+  },
+  "original": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+  "replacement": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ012345678A",
+  "json_bytes": 64,
+  "scenarios": [
+    {
+      "id": "Put-1000",
+      "operation": "Put",
+      "initial_entries": 1000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "Get-1000",
+      "operation": "Get",
+      "initial_entries": 1000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "Remove-1000",
+      "operation": "Remove",
+      "initial_entries": 1000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "Put-10000",
+      "operation": "Put",
+      "initial_entries": 10000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "Get-10000",
+      "operation": "Get",
+      "initial_entries": 10000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "Remove-10000",
+      "operation": "Remove",
+      "initial_entries": 10000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "Put-100000",
+      "operation": "Put",
+      "initial_entries": 100000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "Get-100000",
+      "operation": "Get",
+      "initial_entries": 100000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "Remove-100000",
+      "operation": "Remove",
+      "initial_entries": 100000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "Transaction-1000",
+      "operation": "Transaction",
+      "initial_entries": 1000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "ToJSON-1000",
+      "operation": "ToJSON",
+      "initial_entries": 1000,
+      "budget": 64,
+      "smoke_budget": 1
+    },
+    {
+      "id": "Transaction-10000",
+      "operation": "Transaction",
+      "initial_entries": 10000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "ToJSON-10000",
+      "operation": "ToJSON",
+      "initial_entries": 10000,
+      "budget": 16,
+      "smoke_budget": 1
+    },
+    {
+      "id": "Transaction-100000",
+      "operation": "Transaction",
+      "initial_entries": 100000,
+      "budget": 64,
+      "smoke_budget": 4
+    },
+    {
+      "id": "ToJSON-100000",
+      "operation": "ToJSON",
+      "initial_entries": 100000,
+      "budget": 4,
+      "smoke_budget": 1
+    }
+  ],
+  "transaction_operations": 10
+}

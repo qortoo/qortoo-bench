@@ -1,5 +1,10 @@
 # Variable measurement contract
 
+The [current Variable contract](../contracts/variable-v2.json) measures Set, Get,
+Transaction, and ToJSON. The typed operations retain the original 64 B, 1 KiB,
+and 16 KiB conditions. ToJSON times the read through JSON byte output for those
+sizes and adds a 1 MiB case. The v1 workloads below document historical results.
+
 The `variable/v1` suite measures typed JSON Variable operations through the Rust
 and Go public APIs. Its contract is [`contracts/variable.json`](../contracts/variable.json).
 Rust uses `set` and `get<Payload>`; Go uses `Set` and `Get(&Payload)`. These are

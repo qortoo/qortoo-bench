@@ -124,6 +124,28 @@ fn main() {
         _ => panic!("profile must be smoke or full"),
     };
     assert!(budget > 0);
+    #[cfg(feature = "json-read")]
+    if scenario.operation == "ToJSON" {
+        let client = new_client();
+        let variable = client
+            .create_datatype("json-variable")
+            .build_variable()
+            .unwrap();
+        let value = payload(0, spec.json_bytes);
+        assert!(variable.set(&value).unwrap().is_null());
+        println!(
+            "{}",
+            qortoo_bench_sdk::measure_json(
+                &contract.id,
+                &scenario.id,
+                &args[2],
+                budget,
+                &variable,
+                value
+            )
+        );
+        return;
+    }
     let read = scenario.operation == "Get";
     let reset = if read {
         budget

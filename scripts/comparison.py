@@ -128,7 +128,8 @@ def build_comparison_summary(samples, resolved_suites, metadata):
                 scenarios_summary.append({"scenario_id": sc_id, "budget": 1, "rust": rust_stats,
                                           "frame_bytes": frame_sizes.pop()})
                 continue
-            go_latencies = [sample["ns_per_op"] for sample in grouped[(suite_id, sc_id, "go")]]
+            go_samples = grouped[(suite_id, sc_id, "go")]
+            go_latencies = [sample["ns_per_op"] for sample in go_samples]
             go_stats = compute_statistics(go_latencies)
 
             diff_median = go_stats["median"] - rust_stats["median"]
@@ -148,6 +149,10 @@ def build_comparison_summary(samples, resolved_suites, metadata):
                 entry["operation"] = scenario["operation"]
             if "initial_entries" in scenario:
                 entry["initial_entries"] = scenario["initial_entries"]
+            if "output_bytes" in rust_samples[0]:
+                sizes = {sample["output_bytes"] for sample in rust_samples + go_samples}
+                require(len(sizes) == 1, "JSON output byte count varied within one scenario")
+                entry["output_bytes"] = sizes.pop()
             scenarios_summary.append(entry)
 
         suites_summary.append({

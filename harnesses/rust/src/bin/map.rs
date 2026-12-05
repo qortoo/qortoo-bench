@@ -1,4 +1,4 @@
-use std::time::Instant;
+use std::{sync::Arc, time::Instant};
 
 use qortoo::{Datatype, DatatypeError, Map};
 use qortoo_bench_sdk::{Execution, new_client};
@@ -13,6 +13,8 @@ struct Contract {
     original: String,
     replacement: String,
     json_bytes: usize,
+    #[serde(default)]
+    transaction_operations: usize,
     scenarios: Vec<Scenario>,
 }
 
@@ -30,8 +32,11 @@ struct Scenario {
 enum Operation {
     Insert,
     Overwrite,
+    Put,
     Get,
     Remove,
+    Transaction,
+    ToJSON,
 }
 
 #[derive(Serialize)]
@@ -100,7 +105,7 @@ fn time_calls<T>(
     (elapsed, returned)
 }
 
-fn run_case<'a>(contract: &'a Contract, scenario: &'a Scenario, profile: &'a str) -> Sample<'a> {
+fn run_case(contract: &Contract, scenario: &Scenario, profile: &str) -> serde_json::Value {
     let operations = match profile {
         "smoke" => scenario.smoke_budget,
         "full" => scenario.budget,
@@ -110,20 +115,71 @@ fn run_case<'a>(contract: &'a Contract, scenario: &'a Scenario, profile: &'a str
     let client = new_client();
     let map = client.create_datatype("map").build_map().unwrap();
     seed(&map, scenario.initial_entries, &contract.original);
-    let offset = usize::from(matches!(scenario.operation, Operation::Insert));
-    let keys: Vec<_> = (0..operations)
-        .map(|i| key(2 * ((i * 37 % operations) * scenario.initial_entries / operations) + offset))
-        .collect();
+    #[cfg(feature = "json-read")]
+    if matches!(scenario.operation, Operation::ToJSON) {
+        let expected: std::collections::HashMap<_, _> = (0..scenario.initial_entries)
+            .map(|index| (key(2 * index), contract.original.clone()))
+            .collect();
+        return qortoo_bench_sdk::measure_json(
+            &contract.id,
+            &scenario.id,
+            profile,
+            operations as u64,
+            &map,
+            expected,
+        );
+    }
+    let key_count = if matches!(scenario.operation, Operation::Transaction) {
+        operations * contract.transaction_operations
+    } else {
+        operations
+    };
+    let keys: Vec<_> = if matches!(scenario.operation, Operation::Put) {
+        assert_eq!(key_count % 2, 0, "Put requires insert/overwrite pairs");
+        let pairs = key_count / 2;
+        (0..pairs)
+            .flat_map(|i| {
+                let existing = 2 * ((i * 37 % pairs) * scenario.initial_entries / pairs);
+                [key(existing + 1), key(existing)]
+            })
+            .collect()
+    } else {
+        let offset = usize::from(matches!(scenario.operation, Operation::Insert));
+        (0..key_count)
+            .map(|i| {
+                key(2 * ((i * 37 % key_count) * scenario.initial_entries / key_count) + offset)
+            })
+            .collect()
+    };
 
     let value_string = |value: serde_json::Value| value.as_str().expect("JSON string").to_owned();
     let (elapsed_ns, returned) = match scenario.operation {
-        Operation::Insert | Operation::Overwrite => time_calls(
+        Operation::Insert | Operation::Overwrite | Operation::Put => time_calls(
             &keys,
             |key| map.put(key, &contract.replacement),
             value_string,
         ),
         Operation::Get => time_calls(&keys, |key| map.get::<String>(key), std::convert::identity),
         Operation::Remove => time_calls(&keys, |key| map.remove(key), value_string),
+        Operation::Transaction => {
+            let keys = Arc::new(keys.clone());
+            let replacement = Arc::new(contract.replacement.clone());
+            let width = contract.transaction_operations;
+            let start = Instant::now();
+            for index in 0..operations {
+                let keys = Arc::clone(&keys);
+                let replacement = Arc::clone(&replacement);
+                map.transaction("bench", move |tx| {
+                    for key in &keys[index * width..(index + 1) * width] {
+                        tx.put(key, replacement.as_str())?;
+                    }
+                    Ok(())
+                })
+                .unwrap();
+            }
+            (start.elapsed().as_nanos(), vec![None; key_count])
+        }
+        Operation::ToJSON => panic!("ToJSON requires a compatible SDK"),
     };
     let entries = keys
         .into_iter()
@@ -137,7 +193,7 @@ fn run_case<'a>(contract: &'a Contract, scenario: &'a Scenario, profile: &'a str
     let final_entries = map.len();
     map.unsubscribe().unwrap();
     map.sync().unwrap();
-    Sample {
+    serde_json::to_value(Sample {
         schema_version: 1,
         contract_id: &contract.id,
         implementation: "rust",
@@ -150,7 +206,8 @@ fn run_case<'a>(contract: &'a Contract, scenario: &'a Scenario, profile: &'a str
         elapsed_ns,
         ns_per_op: elapsed_ns as f64 / operations as f64,
         entries,
-    }
+    })
+    .unwrap()
 }
 
 fn main() {
@@ -162,7 +219,7 @@ fn main() {
     );
     let contract: Contract = serde_json::from_slice(&std::fs::read(&args[1]).unwrap()).unwrap();
     assert_eq!(contract.schema_version, 1);
-    assert_eq!(contract.id, "map/v1");
+    assert!(matches!(contract.id.as_str(), "map/v1" | "map/v2"));
     assert!(!contract.execution.realtime && !contract.execution.handler_registered);
     assert_eq!(contract.execution.measurement_threads, 1);
     for value in [&contract.original, &contract.replacement] {

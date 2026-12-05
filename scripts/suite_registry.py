@@ -17,6 +17,15 @@ MAP_MINIMUM_REVISIONS = {
     "go": "69e530916b86e27669b7c6f96c99286f50a4cb8a",
 }
 
+JSON_READ_MINIMUM_REVISIONS = {
+    "rust": "328d4a08149823746045ac7a5e85b8df29605fba",
+    "go": "18db35cfca445ad43fffa8beaaeaac66db5149ad",
+}
+
+
+def datatype_contract_version(root):
+    return 2 if all(includes_revision(root, component, sha) for component, sha in JSON_READ_MINIMUM_REVISIONS.items()) else 1
+
 
 def includes_revision(root, component, sha):
     git = ["git", "-C", str(root / "_sources" / component)]
@@ -49,7 +58,7 @@ def select_suites(root, requested):
     return sorted(available)
 
 
-def load_suite(root, lock, name="counter"):
+def load_suite(root, lock, name="counter", *, datatype_version=1):
     require(name in CENTRAL_VALIDATORS, "unsupported suite")
     require(lock["profile"] == "release" and lock["rust_features"] == ["observability"], "unsupported SDK build configuration")
     components = json.loads((root / "components.json").read_text())
@@ -80,6 +89,9 @@ def load_suite(root, lock, name="counter"):
     if "go" in implementations:
         require(suite["implementations"]["rust"]["component"] in dependencies(suite["implementations"]["go"]["component"]), "Go adapter must depend on the Rust SDK")
     require(suite["metric"] == metric, "unsupported suite metric")
+    require(datatype_version in {1, 2}, "unsupported datatype contract version")
+    if name in VALIDATORS and datatype_version == 2:
+        suite["contract"] = f"contracts/{name}-v2.json"
     path = root / suite["contract"]
     contract = json.loads(path.read_text())
     CENTRAL_VALIDATORS[name].validate_contract(contract)

@@ -2,9 +2,10 @@
 
 import math
 
-from contract_support import positive, require
+from contract_support import positive, require, validate_json_read
 
 SCENARIOS = {"IncreaseBy", "GetValue", "Transaction", "SyncLocal", "BuildCounter"}
+JSON_VALUES = {"ToJSON-Ordinary": 12345, "ToJSON-MinInt64": -(2**63)}
 MUTATING = {"IncreaseBy", "Transaction", "SyncLocal"}
 
 
@@ -15,7 +16,7 @@ def load_suite(root, lock):
 
 def validate_contract(contract):
     require(set(contract) == {"schema_version", "id", "transaction_operations", "max_counters_per_client", "execution", "scenarios"}, "unknown/missing contract field")
-    require(contract["schema_version"] == 1 and contract["id"] == "counter/v1", "unsupported Counter contract")
+    require(contract["schema_version"] == 1 and contract["id"] in {"counter/v1", "counter/v2"}, "unsupported Counter contract")
     require(positive(contract["transaction_operations"]), "invalid transaction size")
     require(positive(contract["max_counters_per_client"]), "invalid client capacity")
     execution = contract["execution"]
@@ -27,8 +28,9 @@ def validate_contract(contract):
     for key in ("warmup_rounds", "smoke_warmup_rounds"):
         require(type(execution[key]) is int and execution[key] >= 0, f"invalid {key}")
     require(execution["smoke_rounds"] == 1 and execution["smoke_warmup_rounds"] == 0, "smoke executes one validation round")
+    scenarios = SCENARIOS if contract["id"] == "counter/v1" else {"IncreaseBy", "GetValue", "Transaction", *JSON_VALUES}
     names = [s["id"] for s in contract["scenarios"]]
-    require(len(names) == len(set(names)) and set(names) == SCENARIOS, "missing/duplicate/unsupported scenario")
+    require(len(names) == len(set(names)) and set(names) == scenarios, "missing/duplicate/unsupported scenario")
     for scenario in contract["scenarios"]:
         require(set(scenario) == {"id", "budget", "smoke_budget", "reset_every"}, "unknown/missing scenario field")
         require(positive(scenario["budget"]) and positive(scenario["smoke_budget"]), "invalid scenario budget")
@@ -44,6 +46,10 @@ def validate_contract(contract):
 
 
 def validate_sample(sample, contract, scenario, implementation, profile):
+    if scenario["id"] in JSON_VALUES:
+        validate_json_read(sample, contract, scenario, implementation, profile,
+                           len(str(JSON_VALUES[scenario["id"]])))
+        return
     budget = scenario["smoke_budget"] if profile == "smoke" else scenario["budget"]
     require(sample["schema_version"] == 1 and sample["contract_id"] == contract["id"], "sample contract mismatch")
     require(sample["implementation"] == implementation and sample["profile"] == profile, "sample identity mismatch")

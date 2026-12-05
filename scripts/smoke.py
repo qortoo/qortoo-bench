@@ -22,7 +22,7 @@ from bench_support import (
     validate_compatibility,
     validate_build_dependencies,
 )
-from suite_registry import VALIDATORS, load_suite, select_suites
+from suite_registry import VALIDATORS, datatype_contract_version, load_suite, select_suites
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +43,8 @@ def main():
     input_paths = [lock_path, ROOT / "components.json"]
     for suite, contract, contract_path in resolved:
         input_paths.extend([ROOT / f"suites/{suite['id']}.json", contract_path])
+        if suite["id"] != "snapshot":
+            input_paths.append(ROOT / "contracts" / f"{suite['id']}-v2.json")
     input_hashes = {str(p.relative_to(ROOT)): checksum(p) for p in input_paths}
 
     env = setup_environment(lock)
@@ -79,9 +81,11 @@ def main():
         run("contract-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"])
         prepare_sources(ROOT, lock, args.source_root, run)
         names = select_suites(ROOT, args.suite)
-        resolved = [item for item in resolved if item[0]["id"] in names]
+        version = datatype_contract_version(ROOT)
+        resolved = [load_suite(ROOT, lock, name, datatype_version=version) for name in names]
         metadata["suite_ids"] = names
-        inputs["suites"] = [item for item in inputs["suites"] if item["suite"]["id"] in names]
+        inputs["suites"] = [{"suite": suite, "contract": contract} for suite, contract, _ in resolved]
+        (output / "run-inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
         metadata["native_sdk"] = stage_native_sdk(ROOT, env, run)
         validate_compatibility(ROOT, go, run)
         binaries = build_harnesses(ROOT, resolved, output, env, go, run)
