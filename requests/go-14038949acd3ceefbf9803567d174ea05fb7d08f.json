@@ -1,0 +1,50 @@
+{
+  "active_attempt": "48921580650-1",
+  "attempts": {
+    "48921580650-1": {
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/48921580650/attempts/1",
+      "status": "running"
+    }
+  },
+  "event": {
+    "component": "go",
+    "go_ci_rust_sha": "871f039aa3953ad18e590f03de0c111c54237e00",
+    "kind": "sdk-main",
+    "sha": "14038949acd3ceefbf9803567d174ea05fb7d08f",
+    "source_run_url": "https://github.com/qortoo/qortoo-go/actions/runs/48921564110"
+  },
+  "lock": {
+    "profile": "release",
+    "request": {
+      "event": {
+        "component": "go",
+        "go_ci_rust_sha": "871f039aa3953ad18e590f03de0c111c54237e00",
+        "kind": "sdk-main",
+        "sha": "14038949acd3ceefbf9803567d174ea05fb7d08f",
+        "source_run_url": "https://github.com/qortoo/qortoo-go/actions/runs/48921564110"
+      },
+      "request_id": "go-14038949acd3ceefbf9803567d174ea05fb7d08f"
+    },
+    "rust_features": [
+      "observability"
+    ],
+    "schema_version": 1,
+    "sources": {
+      "go": {
+        "repository": "https://github.com/qortoo/qortoo-go.git",
+        "sha": "14038949acd3ceefbf9803567d174ea05fb7d08f"
+      },
+      "rust": {
+        "repository": "https://github.com/qortoo/qortoo-rs.git",
+        "sha": "871f039aa3953ad18e590f03de0c111c54237e00"
+      }
+    },
+    "toolchains": {
+      "go": "1.27.2",
+      "rust": "1.97.1"
+    }
+  },
+  "request_id": "go-14038949acd3ceefbf9803567d174ea05fb7d08f",
+  "schema_version": 1,
+  "status": "running"
+}
