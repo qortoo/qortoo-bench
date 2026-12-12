@@ -1,0 +1,1243 @@
+{
+  "build_dependencies": {
+    "go-0.mod": "852fea15fa4e3f0cd3fc51c7f4293f08380c337a9910377a7ac3f4315609fe18",
+    "go-0.sum": "1ed8f87f0d6dca52501c920c3aa156f47fe5ccf418e20b70da08d67d15252d75",
+    "rust-0.lock": "486f2fff9868c048a5038c094cd41be0eecd1de71e73570bb0a77057c3629761",
+    "rust-1.lock": "7398c445ec356ed74b2be946410d52c1a7cd81f71ac5cfd82727dd616c0a5224"
+  },
+  "channel": "official",
+  "completed_at_utc": "2026-12-12T09:36:05.036477+00:00",
+  "environment": {
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9454P 48-Core Processor",
+    "id": "ubicloud-ubuntu24",
+    "os": "Linux-6.14.0-1017-azure-x86_64-with-glibc2.39",
+    "runner": "Ubicloud ubuntu24; 4 logical CPUs"
+  },
+  "environment_provenance": "measurement-host",
+  "harness_dirty": false,
+  "harness_sha": "d4d4f547e567689a81d369abbbe46233e4d06ce1",
+  "measurement_baseline": true,
+  "native_sdk": {
+    "header_sha256": "bd0d9b46178368352eb1600cb6544cc6e22b30659c42adacd2c8d80cd235ebc2",
+    "library_sha256": "666f18f96d0ac6e109943936ee456a1849306672b4cdb880362668a3df1c1c0c",
+    "manifest": {
+      "abi_version_major": 1,
+      "abi_version_minor": 4,
+      "profile": "release",
+      "sdk_version": "0.1.0",
+      "target": "x86_64-unknown-linux-gnu"
+    }
+  },
+  "performance_baseline": true,
+  "request": {
+    "event": {
+      "component": "rust",
+      "go_ci_rust_sha": "f638607e66d48a74b3f1b2771055246b22b91d65",
+      "kind": "sdk-main",
+      "sha": "f1b4f0b916a58ebc32c8d38fa4b8f697c05bc84a",
+      "source_run_url": "https://github.com/qortoo/qortoo-rs/actions/runs/48957999619"
+    },
+    "request_id": "rust-f1b4f0b916a58ebc32c8d38fa4b8f697c05bc84a"
+  },
+  "run_id": "48958010692-1",
+  "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/48958010692/attempts/1",
+  "schema_version": 1,
+  "sources": {
+    "go": {
+      "repository": "https://github.com/qortoo/qortoo-go.git",
+      "sha": "f721c31527c01b44d651add6a2808bc875ec9b41"
+    },
+    "rust": {
+      "repository": "https://github.com/qortoo/qortoo-rs.git",
+      "sha": "f1b4f0b916a58ebc32c8d38fa4b8f697c05bc84a"
+    }
+  },
+  "started_at_utc": "20261212T093120Z",
+  "suites": [
+    {
+      "contract_id": "counter/v2",
+      "metric": {
+        "direction": "smaller",
+        "id": "latency",
+        "unit": "ns/op"
+      },
+      "scenarios": [
+        {
+          "budget": 200000,
+          "diff_median_ns_per_op": 151.602395,
+          "go": {
+            "count": 10,
+            "max": 702.28339,
+            "mean": 591.0997475,
+            "median": 582.8757475,
+            "min": 532.31479,
+            "p95": 702.28339,
+            "stddev": 52.943277593291995
+          },
+          "previous_contract_sha256": "281a6813947370b14fc8259de1af4abe36095dc782b118feef2376df2dd3e6ed",
+          "ratio_median": 1.3515227502955913,
+          "rust": {
+            "count": 10,
+            "max": 516.765855,
+            "mean": 439.100408,
+            "median": 431.2733525,
+            "min": 414.14691,
+            "p95": 516.765855,
+            "stddev": 30.69554811303091
+          },
+          "scenario_id": "IncreaseBy"
+        },
+        {
+          "budget": 2000000,
+          "diff_median_ns_per_op": 32.034079750000004,
+          "go": {
+            "count": 10,
+            "max": 46.759354,
+            "mean": 38.92064245,
+            "median": 37.393825500000005,
+            "min": 36.150168,
+            "p95": 46.759354,
+            "stddev": 3.570426902077105
+          },
+          "previous_contract_sha256": "281a6813947370b14fc8259de1af4abe36095dc782b118feef2376df2dd3e6ed",
+          "ratio_median": 6.9767909233381085,
+          "rust": {
+            "count": 10,
+            "max": 13.2577175,
+            "mean": 7.46908435,
+            "median": 5.35974575,
+            "min": 5.281018,
+            "p95": 13.2577175,
+            "stddev": 3.4670973734308843
+          },
+          "scenario_id": "GetValue"
+        },
+        {
+          "budget": 20000,
+          "diff_median_ns_per_op": 2089.0063250000003,
+          "go": {
+            "count": 10,
+            "max": 5725.14875,
+            "mean": 4772.6464,
+            "median": 4678.809875,
+            "min": 4002.7432,
+            "p95": 5725.14875,
+            "stddev": 568.8590155280247
+          },
+          "previous_contract_sha256": "281a6813947370b14fc8259de1af4abe36095dc782b118feef2376df2dd3e6ed",
+          "ratio_median": 1.8066273308645362,
+          "rust": {
+            "count": 10,
+            "max": 3813.77575,
+            "mean": 2923.05192,
+            "median": 2589.8035499999996,
+            "min": 2343.99175,
+            "p95": 3813.77575,
+            "stddev": 624.0632083303315
+          },
+          "scenario_id": "Transaction"
+        },
+        {
+          "budget": 100000,
+          "diff_median_ns_per_op": 222.350335,
+          "go": {
+            "count": 10,
+            "max": 426.88673,
+            "mean": 291.187471,
+            "median": 254.821515,
+            "min": 207.4025,
+            "p95": 426.88673,
+            "stddev": 85.7668891930302
+          },
+          "output_bytes": 5,
+          "ratio_median": 7.8476210288631325,
+          "rust": {
+            "count": 10,
+            "max": 76.92472,
+            "mean": 46.761811,
+            "median": 32.471180000000004,
+            "min": 28.76787,
+            "p95": 76.92472,
+            "stddev": 21.42088980643918
+          },
+          "scenario_id": "ToJSON-Ordinary"
+        },
+        {
+          "budget": 100000,
+          "diff_median_ns_per_op": 183.19404500000002,
+          "go": {
+            "count": 10,
+            "max": 448.93273,
+            "mean": 296.663036,
+            "median": 232.35592000000003,
+            "min": 213.75111,
+            "p95": 448.93273,
+            "stddev": 98.46338723098812
+          },
+          "output_bytes": 20,
+          "ratio_median": 4.726343736889612,
+          "rust": {
+            "count": 10,
+            "max": 93.71063,
+            "mean": 59.802836,
+            "median": 49.161875,
+            "min": 37.40179,
+            "p95": 93.71063,
+            "stddev": 24.704125638874434
+          },
+          "scenario_id": "ToJSON-MinInt64"
+        }
+      ],
+      "series_definition": {
+        "build_dependencies": {
+          "go-0.mod": "852fea15fa4e3f0cd3fc51c7f4293f08380c337a9910377a7ac3f4315609fe18",
+          "go-0.sum": "1ed8f87f0d6dca52501c920c3aa156f47fe5ccf418e20b70da08d67d15252d75",
+          "rust-0.lock": "486f2fff9868c048a5038c094cd41be0eecd1de71e73570bb0a77057c3629761"
+        },
+        "build_profile": "release",
+        "contract_sha256": "96dec45e8d4986cc2c9da440d55b64dbb030315aa0d53d60a5c0d19994c456d5",
+        "environment": {
+          "arch": "x86_64",
+          "cpu": "AMD EPYC 9454P 48-Core Processor",
+          "id": "ubicloud-ubuntu24",
+          "os": "Linux-6.14.0-1017-azure-x86_64-with-glibc2.39",
+          "runner": "Ubicloud ubuntu24; 4 logical CPUs"
+        },
+        "go": "go version go1.27.2 linux/amd64",
+        "profile": "full",
+        "protocol": "qortoo-public-api-round-mean/v1",
+        "rust_features": [
+          "observability"
+        ],
+        "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+        "source_repositories": {
+          "go": "https://github.com/qortoo/qortoo-go.git",
+          "rust": "https://github.com/qortoo/qortoo-rs.git"
+        },
+        "suite": {
+          "contract": "contracts/counter-v2.json",
+          "id": "counter",
+          "implementations": {
+            "go": {
+              "component": "go-sdk",
+              "executable": "sdk",
+              "harness": "harnesses/go"
+            },
+            "rust": {
+              "component": "rust-sdk",
+              "executable": "counter",
+              "harness": "harnesses/rust"
+            }
+          },
+          "metric": {
+            "direction": "smaller",
+            "id": "latency",
+            "unit": "ns/op"
+          },
+          "schema_version": 1
+        },
+        "toolchains": {
+          "go": "1.27.2",
+          "rust": "1.97.1"
+        }
+      },
+      "series_id": "official/counter/f458eb4482b8a7d7e1456ebfbee25710c51bda339da203567b8b31f2bc0ec655",
+      "suite_id": "counter"
+    },
+    {
+      "contract_id": "map/v2",
+      "metric": {
+        "direction": "smaller",
+        "id": "latency",
+        "unit": "ns/op"
+      },
+      "scenarios": [
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 2223.9140625,
+          "go": {
+            "count": 10,
+            "max": 4567.484375,
+            "mean": 3288.45625,
+            "median": 3051.3359375,
+            "min": 2313.453125,
+            "p95": 4567.484375,
+            "stddev": 906.375951969487
+          },
+          "initial_entries": 1000,
+          "operation": "Put",
+          "ratio_median": 3.6877631951657066,
+          "rust": {
+            "count": 10,
+            "max": 1812.203125,
+            "mean": 1072.4875,
+            "median": 827.421875,
+            "min": 627.03125,
+            "p95": 1812.203125,
+            "stddev": 442.60669107697765
+          },
+          "scenario_id": "Put-1000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 1970.6328125,
+          "go": {
+            "count": 10,
+            "max": 36388.515625,
+            "mean": 5807.0265625,
+            "median": 2412.2734375,
+            "min": 1356.875,
+            "p95": 36388.515625,
+            "stddev": 10788.628790321314
+          },
+          "initial_entries": 1000,
+          "operation": "Get",
+          "previous_contract_sha256": "c860f430086f09925df429855e14a81c2063a177a6ecf35d3d4e920e9ddb8d1f",
+          "ratio_median": 5.4620732354502035,
+          "rust": {
+            "count": 10,
+            "max": 701.25,
+            "mean": 413.0625,
+            "median": 441.640625,
+            "min": 147.359375,
+            "p95": 701.25,
+            "stddev": 185.08595726767325
+          },
+          "scenario_id": "Get-1000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 1958.4453125,
+          "go": {
+            "count": 10,
+            "max": 4585.328125,
+            "mean": 3416.7859375,
+            "median": 3262.9765625,
+            "min": 2255.625,
+            "p95": 4585.328125,
+            "stddev": 990.6468931337455
+          },
+          "initial_entries": 1000,
+          "operation": "Remove",
+          "previous_contract_sha256": "c860f430086f09925df429855e14a81c2063a177a6ecf35d3d4e920e9ddb8d1f",
+          "ratio_median": 2.501263624386154,
+          "rust": {
+            "count": 10,
+            "max": 1500.78125,
+            "mean": 1078.5,
+            "median": 1304.53125,
+            "min": 528.75,
+            "p95": 1500.78125,
+            "stddev": 434.18662051026115
+          },
+          "scenario_id": "Remove-1000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 1341.6484375,
+          "go": {
+            "count": 10,
+            "max": 5849.703125,
+            "mean": 3126.7203125,
+            "median": 2514.765625,
+            "min": 1648.921875,
+            "p95": 5849.703125,
+            "stddev": 1564.760888977243
+          },
+          "initial_entries": 10000,
+          "operation": "Put",
+          "ratio_median": 2.1436610526175586,
+          "rust": {
+            "count": 10,
+            "max": 2868.125,
+            "mean": 1514.34375,
+            "median": 1173.1171875,
+            "min": 674.53125,
+            "p95": 2868.125,
+            "stddev": 864.3880879253884
+          },
+          "scenario_id": "Put-10000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 982.265625,
+          "go": {
+            "count": 10,
+            "max": 2376.40625,
+            "mean": 1524.7671875,
+            "median": 1350.546875,
+            "min": 1142.1875,
+            "p95": 2376.40625,
+            "stddev": 415.8306711286744
+          },
+          "initial_entries": 10000,
+          "operation": "Get",
+          "previous_contract_sha256": "c860f430086f09925df429855e14a81c2063a177a6ecf35d3d4e920e9ddb8d1f",
+          "ratio_median": 3.6671616461603733,
+          "rust": {
+            "count": 10,
+            "max": 738.125,
+            "mean": 440.3921875,
+            "median": 368.28125,
+            "min": 218.59375,
+            "p95": 738.125,
+            "stddev": 173.4539829583096
+          },
+          "scenario_id": "Get-10000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 2423.984375,
+          "go": {
+            "count": 10,
+            "max": 6482.203125,
+            "mean": 3863.3921875,
+            "median": 3223.125,
+            "min": 1801.25,
+            "p95": 6482.203125,
+            "stddev": 1899.3782138944248
+          },
+          "initial_entries": 10000,
+          "operation": "Remove",
+          "previous_contract_sha256": "c860f430086f09925df429855e14a81c2063a177a6ecf35d3d4e920e9ddb8d1f",
+          "ratio_median": 4.033238830775247,
+          "rust": {
+            "count": 10,
+            "max": 2291.875,
+            "mean": 1172.828125,
+            "median": 799.140625,
+            "min": 699.6875,
+            "p95": 2291.875,
+            "stddev": 627.7094347228693
+          },
+          "scenario_id": "Remove-10000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 2473.2890625,
+          "go": {
+            "count": 10,
+            "max": 5029.859375,
+            "mean": 3853.978125,
+            "median": 3965.796875,
+            "min": 2488.90625,
+            "p95": 5029.859375,
+            "stddev": 816.1668873653746
+          },
+          "initial_entries": 100000,
+          "operation": "Put",
+          "ratio_median": 2.6571364262121744,
+          "rust": {
+            "count": 10,
+            "max": 2008.765625,
+            "mean": 1516.0328125,
+            "median": 1492.5078125,
+            "min": 1066.25,
+            "p95": 2008.765625,
+            "stddev": 436.6722554912555
+          },
+          "scenario_id": "Put-100000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 1840.9453125,
+          "go": {
+            "count": 10,
+            "max": 5542.203125,
+            "mean": 3080.353125,
+            "median": 2523.6015625,
+            "min": 2044.671875,
+            "p95": 5542.203125,
+            "stddev": 1155.622812493235
+          },
+          "initial_entries": 100000,
+          "operation": "Get",
+          "previous_contract_sha256": "c860f430086f09925df429855e14a81c2063a177a6ecf35d3d4e920e9ddb8d1f",
+          "ratio_median": 3.6967383840695813,
+          "rust": {
+            "count": 10,
+            "max": 1762.1875,
+            "mean": 767.315625,
+            "median": 682.65625,
+            "min": 511.25,
+            "p95": 1762.1875,
+            "stddev": 374.4887302325406
+          },
+          "scenario_id": "Get-100000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 2977.8203125,
+          "go": {
+            "count": 10,
+            "max": 6594.546875,
+            "mean": 4438.88125,
+            "median": 4174.3046875,
+            "min": 3102.34375,
+            "p95": 6594.546875,
+            "stddev": 1103.3641703514595
+          },
+          "initial_entries": 100000,
+          "operation": "Remove",
+          "previous_contract_sha256": "c860f430086f09925df429855e14a81c2063a177a6ecf35d3d4e920e9ddb8d1f",
+          "ratio_median": 3.488808357819132,
+          "rust": {
+            "count": 10,
+            "max": 1843.59375,
+            "mean": 1319.2671875,
+            "median": 1196.484375,
+            "min": 940.3125,
+            "p95": 1843.59375,
+            "stddev": 378.2444228919882
+          },
+          "scenario_id": "Remove-100000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 18911.53125,
+          "go": {
+            "count": 10,
+            "max": 45816.046875,
+            "mean": 30166.3296875,
+            "median": 26606.9375,
+            "min": 19055.671875,
+            "p95": 45816.046875,
+            "stddev": 9288.115369036463
+          },
+          "initial_entries": 1000,
+          "operation": "Transaction",
+          "ratio_median": 3.457509147096685,
+          "rust": {
+            "count": 10,
+            "max": 16159.46875,
+            "mean": 9224.6046875,
+            "median": 7695.40625,
+            "min": 6241.578125,
+            "p95": 16159.46875,
+            "stddev": 3667.665570130878
+          },
+          "scenario_id": "Transaction-1000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 13725.5234375,
+          "go": {
+            "count": 10,
+            "max": 773796.8125,
+            "mean": 461741.1625,
+            "median": 392185.953125,
+            "min": 357244.609375,
+            "p95": 773796.8125,
+            "stddev": 160033.40284967556
+          },
+          "initial_entries": 1000,
+          "operation": "ToJSON",
+          "output_bytes": 78001,
+          "ratio_median": 1.036266733219199,
+          "rust": {
+            "count": 10,
+            "max": 648681.265625,
+            "mean": 426418.4390625,
+            "median": 378460.4296875,
+            "min": 301008.390625,
+            "p95": 648681.265625,
+            "stddev": 140309.38260005333
+          },
+          "scenario_id": "ToJSON-1000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 18019.0234375,
+          "go": {
+            "count": 10,
+            "max": 73773.9375,
+            "mean": 33327.80625,
+            "median": 26964.984375,
+            "min": 17926.609375,
+            "p95": 73773.9375,
+            "stddev": 18215.09797800192
+          },
+          "initial_entries": 10000,
+          "operation": "Transaction",
+          "ratio_median": 3.0142077037210404,
+          "rust": {
+            "count": 10,
+            "max": 20020.5625,
+            "mean": 11596.3,
+            "median": 8945.9609375,
+            "min": 6446.734375,
+            "p95": 20020.5625,
+            "stddev": 5327.970630974916
+          },
+          "scenario_id": "Transaction-10000"
+        },
+        {
+          "budget": 16,
+          "diff_median_ns_per_op": 769802.15625,
+          "go": {
+            "count": 10,
+            "max": 6417700.625,
+            "mean": 4982392.31875,
+            "median": 4824497.34375,
+            "min": 4056606.125,
+            "p95": 6417700.625,
+            "stddev": 648457.0993790289
+          },
+          "initial_entries": 10000,
+          "operation": "ToJSON",
+          "output_bytes": 780001,
+          "ratio_median": 1.189854507096657,
+          "rust": {
+            "count": 10,
+            "max": 4686543.25,
+            "mean": 4115138.05625,
+            "median": 4054695.1875,
+            "min": 3865450.0625,
+            "p95": 4686543.25,
+            "stddev": 267990.06028141704
+          },
+          "scenario_id": "ToJSON-10000"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 20088.25,
+          "go": {
+            "count": 10,
+            "max": 32901.015625,
+            "mean": 28267.8234375,
+            "median": 30051.015625,
+            "min": 21452.875,
+            "p95": 32901.015625,
+            "stddev": 4375.664664231076
+          },
+          "initial_entries": 100000,
+          "operation": "Transaction",
+          "ratio_median": 3.0163326887457518,
+          "rust": {
+            "count": 10,
+            "max": 13054.25,
+            "mean": 10376.6296875,
+            "median": 9962.765625,
+            "min": 9301.90625,
+            "p95": 13054.25,
+            "stddev": 1315.7186138229142
+          },
+          "scenario_id": "Transaction-100000"
+        },
+        {
+          "budget": 4,
+          "diff_median_ns_per_op": 95503.625,
+          "go": {
+            "count": 10,
+            "max": 117806706.75,
+            "mean": 99209018.375,
+            "median": 100049456.0,
+            "min": 76210098.0,
+            "p95": 117806706.75,
+            "stddev": 15737360.592764419
+          },
+          "initial_entries": 100000,
+          "operation": "ToJSON",
+          "output_bytes": 7800001,
+          "ratio_median": 1.0009554762241086,
+          "rust": {
+            "count": 10,
+            "max": 118769409.0,
+            "mean": 98247883.4,
+            "median": 99953952.375,
+            "min": 76916354.5,
+            "p95": 118769409.0,
+            "stddev": 13759663.71196994
+          },
+          "scenario_id": "ToJSON-100000"
+        }
+      ],
+      "series_definition": {
+        "build_dependencies": {
+          "go-0.mod": "852fea15fa4e3f0cd3fc51c7f4293f08380c337a9910377a7ac3f4315609fe18",
+          "go-0.sum": "1ed8f87f0d6dca52501c920c3aa156f47fe5ccf418e20b70da08d67d15252d75",
+          "rust-0.lock": "486f2fff9868c048a5038c094cd41be0eecd1de71e73570bb0a77057c3629761"
+        },
+        "build_profile": "release",
+        "contract_sha256": "450bc8632a170b7ec31fb4ee2d769d27110934e4d22393de36561d7e08e664f5",
+        "environment": {
+          "arch": "x86_64",
+          "cpu": "AMD EPYC 9454P 48-Core Processor",
+          "id": "ubicloud-ubuntu24",
+          "os": "Linux-6.14.0-1017-azure-x86_64-with-glibc2.39",
+          "runner": "Ubicloud ubuntu24; 4 logical CPUs"
+        },
+        "go": "go version go1.27.2 linux/amd64",
+        "profile": "full",
+        "protocol": "qortoo-public-api-round-mean/v1",
+        "rust_features": [
+          "observability"
+        ],
+        "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+        "source_repositories": {
+          "go": "https://github.com/qortoo/qortoo-go.git",
+          "rust": "https://github.com/qortoo/qortoo-rs.git"
+        },
+        "suite": {
+          "contract": "contracts/map-v2.json",
+          "id": "map",
+          "implementations": {
+            "go": {
+              "component": "go-sdk",
+              "executable": "sdk",
+              "harness": "harnesses/go"
+            },
+            "rust": {
+              "component": "rust-sdk",
+              "executable": "map",
+              "harness": "harnesses/rust"
+            }
+          },
+          "metric": {
+            "direction": "smaller",
+            "id": "latency",
+            "unit": "ns/op"
+          },
+          "schema_version": 1
+        },
+        "toolchains": {
+          "go": "1.27.2",
+          "rust": "1.97.1"
+        }
+      },
+      "series_id": "official/map/dba49bab5b58d7db4f788af5e0ecacb526ae4af7a897cc5d332b8adc5700e595",
+      "suite_id": "map"
+    },
+    {
+      "contract_id": "variable/v2",
+      "metric": {
+        "direction": "smaller",
+        "id": "latency",
+        "unit": "ns/op"
+      },
+      "scenarios": [
+        {
+          "budget": 4000,
+          "diff_median_ns_per_op": 3104.4823750000005,
+          "go": {
+            "count": 10,
+            "max": 6800.79675,
+            "mean": 4302.7116000000005,
+            "median": 4135.887500000001,
+            "min": 3139.75775,
+            "p95": 6800.79675,
+            "stddev": 998.7828724389391
+          },
+          "operation": "Set",
+          "payload": "64B",
+          "previous_contract_sha256": "8017030c6ddc5706ee68d77966419142144bbead8bf342ae78ab34f9a770d6ef",
+          "ratio_median": 4.0099543814075975,
+          "rust": {
+            "count": 10,
+            "max": 2327.186,
+            "mean": 1315.2604000000001,
+            "median": 1031.405125,
+            "min": 908.4745,
+            "p95": 2327.186,
+            "stddev": 523.2164781852728
+          },
+          "scenario_id": "Set-64B"
+        },
+        {
+          "budget": 100000,
+          "diff_median_ns_per_op": 1461.3952599999998,
+          "go": {
+            "count": 10,
+            "max": 2299.83849,
+            "mean": 1645.086251,
+            "median": 1593.8436299999998,
+            "min": 1257.77004,
+            "p95": 2299.83849,
+            "stddev": 304.43419475329506
+          },
+          "operation": "Get",
+          "payload": "64B",
+          "previous_contract_sha256": "8017030c6ddc5706ee68d77966419142144bbead8bf342ae78ab34f9a770d6ef",
+          "ratio_median": 12.033697583443267,
+          "rust": {
+            "count": 10,
+            "max": 249.1699,
+            "mean": 144.555689,
+            "median": 132.44837,
+            "min": 123.1151,
+            "p95": 249.1699,
+            "stddev": 37.75163410338256
+          },
+          "scenario_id": "Get-64B"
+        },
+        {
+          "budget": 400,
+          "diff_median_ns_per_op": 38238.89,
+          "go": {
+            "count": 10,
+            "max": 71704.8725,
+            "mean": 47901.6185,
+            "median": 46207.485,
+            "min": 35863.56,
+            "p95": 71704.8725,
+            "stddev": 11039.69026501242
+          },
+          "operation": "Transaction",
+          "payload": "64B",
+          "previous_contract_sha256": "8017030c6ddc5706ee68d77966419142144bbead8bf342ae78ab34f9a770d6ef",
+          "ratio_median": 5.798699143324513,
+          "rust": {
+            "count": 10,
+            "max": 18949.95,
+            "mean": 10713.93975,
+            "median": 7968.595,
+            "min": 7766.7475,
+            "p95": 18949.95,
+            "stddev": 4648.625632616001
+          },
+          "scenario_id": "Transaction-64B"
+        },
+        {
+          "budget": 400,
+          "diff_median_ns_per_op": 9757.885,
+          "go": {
+            "count": 10,
+            "max": 18381.8475,
+            "mean": 13630.27375,
+            "median": 12976.2675,
+            "min": 10363.785,
+            "p95": 18381.8475,
+            "stddev": 2540.4220711227435
+          },
+          "operation": "Set",
+          "payload": "1024B",
+          "previous_contract_sha256": "8017030c6ddc5706ee68d77966419142144bbead8bf342ae78ab34f9a770d6ef",
+          "ratio_median": 4.031922091298968,
+          "rust": {
+            "count": 10,
+            "max": 7131.79,
+            "mean": 3552.11,
+            "median": 3218.3824999999997,
+            "min": 2777.91,
+            "p95": 7131.79,
+            "stddev": 1290.3152184334003
+          },
+          "scenario_id": "Set-1024B"
+        },
+        {
+          "budget": 20000,
+          "diff_median_ns_per_op": 6378.9295250000005,
+          "go": {
+            "count": 10,
+            "max": 11342.92565,
+            "mean": 6847.649855,
+            "median": 6684.481750000001,
+            "min": 4486.13935,
+            "p95": 11342.92565,
+            "stddev": 1929.0625247489943
+          },
+          "operation": "Get",
+          "payload": "1024B",
+          "previous_contract_sha256": "8017030c6ddc5706ee68d77966419142144bbead8bf342ae78ab34f9a770d6ef",
+          "ratio_median": 21.876724183566328,
+          "rust": {
+            "count": 10,
+            "max": 738.9883,
+            "mean": 379.82519,
+            "median": 305.552225,
+            "min": 285.8317,
+            "p95": 738.9883,
+            "stddev": 149.7066135258092
+          },
+          "scenario_id": "Get-1024B"
+        },
+        {
+          "budget": 40,
+          "diff_median_ns_per_op": 115186.8,
+          "go": {
+            "count": 10,
+            "max": 370771.375,
+            "mean": 179069.105,
+            "median": 146698.35,
+            "min": 110947.275,
+            "p95": 370771.375,
+            "stddev": 78447.67618778066
+          },
+          "operation": "Transaction",
+          "payload": "1024B",
+          "previous_contract_sha256": "8017030c6ddc5706ee68d77966419142144bbead8bf342ae78ab34f9a770d6ef",
+          "ratio_median": 4.655383502239656,
+          "rust": {
+            "count": 10,
+            "max": 60688.425,
+            "mean": 38175.435,
+            "median": 31511.55,
+            "min": 27530.325,
+            "p95": 60688.425,
+            "stddev": 12074.962409978298
+          },
+          "scenario_id": "Transaction-1024B"
+        },
+        {
+          "budget": 40,
+          "diff_median_ns_per_op": 121591.19999999998,
+          "go": {
+            "count": 10,
+            "max": 244821.6,
+            "mean": 158945.29499999998,
+            "median": 157514.91249999998,
+            "min": 102007.5,
+            "p95": 244821.6,
+            "stddev": 45638.83295008545
+          },
+          "operation": "Set",
+          "payload": "16384B",
+          "previous_contract_sha256": "8017030c6ddc5706ee68d77966419142144bbead8bf342ae78ab34f9a770d6ef",
+          "ratio_median": 4.3847058541068105,
+          "rust": {
+            "count": 10,
+            "max": 74453.925,
+            "mean": 41630.635,
+            "median": 35923.712499999994,
+            "min": 29959.825,
+            "p95": 74453.925,
+            "stddev": 14732.874955568472
+          },
+          "scenario_id": "Set-16384B"
+        },
+        {
+          "budget": 2000,
+          "diff_median_ns_per_op": 81252.3425,
+          "go": {
+            "count": 10,
+            "max": 94478.45,
+            "mean": 78562.71965,
+            "median": 84450.21275,
+            "min": 46202.2525,
+            "p95": 94478.45,
+            "stddev": 17321.598290772108
+          },
+          "operation": "Get",
+          "payload": "16384B",
+          "previous_contract_sha256": "8017030c6ddc5706ee68d77966419142144bbead8bf342ae78ab34f9a770d6ef",
+          "ratio_median": 26.408267424233365,
+          "rust": {
+            "count": 10,
+            "max": 7722.4785,
+            "mean": 4367.0029,
+            "median": 3197.87025,
+            "min": 3066.332,
+            "p95": 7722.4785,
+            "stddev": 1938.5023275662925
+          },
+          "scenario_id": "Get-16384B"
+        },
+        {
+          "budget": 4,
+          "diff_median_ns_per_op": 1418161.0,
+          "go": {
+            "count": 10,
+            "max": 3985552.5,
+            "mean": 2010099.425,
+            "median": 1798755.625,
+            "min": 888421.75,
+            "p95": 3985552.5,
+            "stddev": 871634.8506044392
+          },
+          "operation": "Transaction",
+          "payload": "16384B",
+          "previous_contract_sha256": "8017030c6ddc5706ee68d77966419142144bbead8bf342ae78ab34f9a770d6ef",
+          "ratio_median": 4.726171907971638,
+          "rust": {
+            "count": 10,
+            "max": 773002.25,
+            "mean": 440329.4,
+            "median": 380594.625,
+            "min": 300291.25,
+            "p95": 773002.25,
+            "stddev": 178825.02522986292
+          },
+          "scenario_id": "Transaction-16384B"
+        },
+        {
+          "budget": 10000,
+          "diff_median_ns_per_op": 351.1713,
+          "go": {
+            "count": 10,
+            "max": 1323.2142,
+            "mean": 798.4253,
+            "median": 685.1066,
+            "min": 526.6373,
+            "p95": 1323.2142,
+            "stddev": 284.98295238462555
+          },
+          "operation": "ToJSON",
+          "output_bytes": 64,
+          "payload": "64B",
+          "ratio_median": 2.051614788852811,
+          "rust": {
+            "count": 10,
+            "max": 770.5919,
+            "mean": 430.30474,
+            "median": 333.9353,
+            "min": 310.2398,
+            "p95": 770.5919,
+            "stddev": 184.0077194319557
+          },
+          "scenario_id": "ToJSON-64B"
+        },
+        {
+          "budget": 5000,
+          "diff_median_ns_per_op": 703.8398000000002,
+          "go": {
+            "count": 10,
+            "max": 3400.1044,
+            "mean": 2070.0126,
+            "median": 1861.7716,
+            "min": 1350.025,
+            "p95": 3400.1044,
+            "stddev": 631.4067087714542
+          },
+          "operation": "ToJSON",
+          "output_bytes": 1024,
+          "payload": "1024B",
+          "ratio_median": 1.6078421889786603,
+          "rust": {
+            "count": 10,
+            "max": 2654.7904,
+            "mean": 1445.38544,
+            "median": 1157.9317999999998,
+            "min": 1088.658,
+            "p95": 2654.7904,
+            "stddev": 628.9289602011895
+          },
+          "scenario_id": "ToJSON-1024B"
+        },
+        {
+          "budget": 2000,
+          "diff_median_ns_per_op": 8424.042999999998,
+          "go": {
+            "count": 10,
+            "max": 25262.1365,
+            "mean": 19890.63775,
+            "median": 21186.259,
+            "min": 13156.411,
+            "p95": 25262.1365,
+            "stddev": 4584.298947007651
+          },
+          "operation": "ToJSON",
+          "output_bytes": 16384,
+          "payload": "16384B",
+          "ratio_median": 1.6600768236488082,
+          "rust": {
+            "count": 10,
+            "max": 24796.6655,
+            "mean": 15788.75935,
+            "median": 12762.216,
+            "min": 12278.7945,
+            "p95": 24796.6655,
+            "stddev": 5139.274746696291
+          },
+          "scenario_id": "ToJSON-16384B"
+        },
+        {
+          "budget": 64,
+          "diff_median_ns_per_op": 1024026.078125,
+          "go": {
+            "count": 10,
+            "max": 2805394.640625,
+            "mean": 1918366.534375,
+            "median": 1856284.75,
+            "min": 1249854.609375,
+            "p95": 2805394.640625,
+            "stddev": 557893.079008252
+          },
+          "operation": "ToJSON",
+          "output_bytes": 1048576,
+          "payload": "1MiB",
+          "ratio_median": 2.2304180331554444,
+          "rust": {
+            "count": 10,
+            "max": 878254.640625,
+            "mean": 837497.615625,
+            "median": 832258.671875,
+            "min": 807372.890625,
+            "p95": 878254.640625,
+            "stddev": 24344.463677797747
+          },
+          "scenario_id": "ToJSON-1MiB"
+        }
+      ],
+      "series_definition": {
+        "build_dependencies": {
+          "go-0.mod": "852fea15fa4e3f0cd3fc51c7f4293f08380c337a9910377a7ac3f4315609fe18",
+          "go-0.sum": "1ed8f87f0d6dca52501c920c3aa156f47fe5ccf418e20b70da08d67d15252d75",
+          "rust-0.lock": "486f2fff9868c048a5038c094cd41be0eecd1de71e73570bb0a77057c3629761"
+        },
+        "build_profile": "release",
+        "contract_sha256": "6c3f175ba713a6d772ce523020a4ac294d2bbebf6ac219c37f32750b8d6df52a",
+        "environment": {
+          "arch": "x86_64",
+          "cpu": "AMD EPYC 9454P 48-Core Processor",
+          "id": "ubicloud-ubuntu24",
+          "os": "Linux-6.14.0-1017-azure-x86_64-with-glibc2.39",
+          "runner": "Ubicloud ubuntu24; 4 logical CPUs"
+        },
+        "go": "go version go1.27.2 linux/amd64",
+        "profile": "full",
+        "protocol": "qortoo-public-api-round-mean/v1",
+        "rust_features": [
+          "observability"
+        ],
+        "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+        "source_repositories": {
+          "go": "https://github.com/qortoo/qortoo-go.git",
+          "rust": "https://github.com/qortoo/qortoo-rs.git"
+        },
+        "suite": {
+          "contract": "contracts/variable-v2.json",
+          "id": "variable",
+          "implementations": {
+            "go": {
+              "component": "go-sdk",
+              "executable": "sdk",
+              "harness": "harnesses/go"
+            },
+            "rust": {
+              "component": "rust-sdk",
+              "executable": "variable",
+              "harness": "harnesses/rust"
+            }
+          },
+          "metric": {
+            "direction": "smaller",
+            "id": "latency",
+            "unit": "ns/op"
+          },
+          "schema_version": 1
+        },
+        "toolchains": {
+          "go": "1.27.2",
+          "rust": "1.97.1"
+        }
+      },
+      "series_id": "official/variable/4c81656834c40e04ba8df0962caef247d4b6694c3ad376ba83661d3efcc29e07",
+      "suite_id": "variable"
+    },
+    {
+      "contract_id": "snapshot/v1",
+      "metric": {
+        "direction": "smaller",
+        "id": "latency",
+        "unit": "ns/sync"
+      },
+      "scenarios": [
+        {
+          "budget": 1,
+          "frame_bytes": 33,
+          "rust": {
+            "count": 10,
+            "max": 44150.0,
+            "mean": 32515.1,
+            "median": 29830.0,
+            "min": 21451.0,
+            "p95": 44150.0,
+            "stddev": 8705.78939493076
+          },
+          "scenario_id": "Counter-wide"
+        },
+        {
+          "budget": 1,
+          "frame_bytes": 782638,
+          "rust": {
+            "count": 10,
+            "max": 7649749.0,
+            "mean": 4261450.6,
+            "median": 3686459.0,
+            "min": 2487877.0,
+            "p95": 7649749.0,
+            "stddev": 1677776.1017848863
+          },
+          "scenario_id": "Variable-1MiB"
+        },
+        {
+          "budget": 1,
+          "frame_bytes": 1013191,
+          "rust": {
+            "count": 10,
+            "max": 28490139.0,
+            "mean": 15010387.4,
+            "median": 11908099.0,
+            "min": 9599323.0,
+            "p95": 28490139.0,
+            "stddev": 6448489.585945641
+          },
+          "scenario_id": "Map-0-deletions"
+        },
+        {
+          "budget": 1,
+          "frame_bytes": 1024524,
+          "rust": {
+            "count": 10,
+            "max": 34383333.0,
+            "mean": 22335423.3,
+            "median": 22720285.5,
+            "min": 12770081.0,
+            "p95": 34383333.0,
+            "stddev": 7074567.482086662
+          },
+          "scenario_id": "Map-10000-deletions"
+        }
+      ],
+      "series_definition": {
+        "build_dependencies": {
+          "rust-0.lock": "7398c445ec356ed74b2be946410d52c1a7cd81f71ac5cfd82727dd616c0a5224"
+        },
+        "build_profile": "release",
+        "contract_sha256": "b32d290ebcea93e9b1ec765af65ab80e770aab15f99d30659d2c08e0c0d483ee",
+        "environment": {
+          "arch": "x86_64",
+          "cpu": "AMD EPYC 9454P 48-Core Processor",
+          "id": "ubicloud-ubuntu24",
+          "os": "Linux-6.14.0-1017-azure-x86_64-with-glibc2.39",
+          "runner": "Ubicloud ubuntu24; 4 logical CPUs"
+        },
+        "go": "go version go1.27.2 linux/amd64",
+        "profile": "full",
+        "protocol": "qortoo-public-api-round-mean/v1",
+        "rust_features": [
+          "observability"
+        ],
+        "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+        "source_repositories": {
+          "go": "https://github.com/qortoo/qortoo-go.git",
+          "rust": "https://github.com/qortoo/qortoo-rs.git"
+        },
+        "suite": {
+          "contract": "contracts/snapshot.json",
+          "id": "snapshot",
+          "implementations": {
+            "rust": {
+              "component": "rust-sdk",
+              "executable": "qortoo-bench-snapshot",
+              "harness": "harnesses/rust-snapshot"
+            }
+          },
+          "metric": {
+            "direction": "smaller",
+            "id": "latency",
+            "unit": "ns/sync"
+          },
+          "schema_version": 1
+        },
+        "toolchains": {
+          "go": "1.27.2",
+          "rust": "1.97.1"
+        }
+      },
+      "series_id": "official/snapshot/b57925e670b5b10331b0f77e2ee785014942774acd333cbd573d9378df5acdb0",
+      "suite_id": "snapshot"
+    }
+  ]
+}
