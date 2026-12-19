@@ -2,8 +2,9 @@
   "active_attempt": "50469396504-1",
   "attempts": {
     "50469396504-1": {
+      "detail": "Command '['/opt/hostedtoolcache/go/1.27.2/x64/bin/go', 'test', '-a', '-count=1', '-race', './...']' returned non-zero exit status 1.",
       "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/50469396504/attempts/1",
-      "status": "running"
+      "status": "incompatible"
     }
   },
   "event": {
@@ -46,5 +47,5 @@
   },
   "request_id": "rust-085c34d05e87b78da2b3812c3f486772b41dda2a",
   "schema_version": 1,
-  "status": "running"
+  "status": "incompatible"
 }
