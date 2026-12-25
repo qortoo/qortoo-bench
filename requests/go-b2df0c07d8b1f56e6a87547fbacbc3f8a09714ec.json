@@ -2,8 +2,9 @@
   "active_attempt": "51708296012-1",
   "attempts": {
     "51708296012-1": {
+      "detail": "Command '['cargo', 'build', '--release', '--locked', '--bins', '--features', 'map,json-read']' returned non-zero exit status 101.",
       "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/51708296012/attempts/1",
-      "status": "running"
+      "status": "failed"
     }
   },
   "event": {
@@ -46,5 +47,5 @@
   },
   "request_id": "go-b2df0c07d8b1f56e6a87547fbacbc3f8a09714ec",
   "schema_version": 1,
-  "status": "running"
+  "status": "failed"
 }
