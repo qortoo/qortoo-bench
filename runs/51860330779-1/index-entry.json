@@ -1,0 +1,32 @@
+{
+  "channel": "official",
+  "eligible_for_latest": true,
+  "manifest": {
+    "path": "runs/51860330779-1/manifest.json",
+    "sha256": "80f491f479a91b63d270880802a5b53ec43509ff141e621fe11870c1f0dc57cf"
+  },
+  "run_id": "51860330779-1",
+  "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/51860330779/attempts/1",
+  "schema_version": 1,
+  "series_ids": [
+    "official/counter/6b9e4d3fc51be648ef86badbac7c2ed084691b9a1e01870902b6aa053d55c05d",
+    "official/list/ce8b8edc3d5741293ad848798a4047746492661e9445cd1fc48118087a269b93",
+    "official/map/acd9765bb78b0bebdabe44e61402f824dae5bfd57b56cee30c805f2ee6fe130b",
+    "official/variable/c8b344a69a24c679d1801fa35511d0b42947933824abf48f87a21f3e47883a4d",
+    "official/snapshot/4daa19ba6c8c5e8790dde7143c0da918f350bf94aae123ba5872e1b9615e311e"
+  ],
+  "sources": {
+    "go": {
+      "repository": "https://github.com/qortoo/qortoo-go.git",
+      "sha": "b2df0c07d8b1f56e6a87547fbacbc3f8a09714ec"
+    },
+    "rust": {
+      "repository": "https://github.com/qortoo/qortoo-rs.git",
+      "sha": "ba5f0a5e38f0fc4f28b6a5098af83a92d806b43b"
+    }
+  },
+  "summary": {
+    "path": "runs/51860330779-1/summary.json",
+    "sha256": "e87af603465cb67d96cd29cd7a8187ae95bcbe5fe9c2ef24786725a9591b0457"
+  }
+}
