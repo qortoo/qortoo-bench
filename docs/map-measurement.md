@@ -20,11 +20,9 @@ evenly spread across the fixture and visited in the same deterministic order
 in both languages. Inserts target the intervening odd-numbered keys. A smoke
 sample times four calls and a full sample times 64.
 
-Timing includes the public SDK calls, including JSON conversion, C FFI calls
-in Go, and the local commit for writes. Fixture creation, sync, key formatting,
-result checks, and release run outside the timer. Insert and Remove change the
-live entry count during the sample. The validator checks the key order, values
-returned by the measured calls, final values at those keys, and final count.
+Get includes decoding the string. Writes include input conversion, local commit and the SDK cost of returning previous values. Older SDKs decode previous values inside the call. With shared JSON values the adapters retain the results during timing and decode them afterward for validation. Transaction discards each write result. Compare write timings across SDK generations as public call costs with no caller-requested decoding.
+
+Fixture creation, sync, key formatting, result checks and release run outside the timer. The validator checks key order, returned values, final values at the measured keys and the live entry count.
 
 The shared runner discards one warmup and records ten rounds per operation,
 entry count, and language. Raw measurements use `ns/op`, and the Performance

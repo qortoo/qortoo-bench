@@ -204,7 +204,7 @@ def generate_markdown_report(summary, metadata):
         suite_id = suite["suite_id"]
         lines.append(f"## Suite: `{suite_id}` (`{suite['contract_id']}`)")
         lines.append("")
-        if suite_id == "counter":
+        if suite_id in ("counter", "list"):
             lines.append("| Scenario | Budget | Rust Median (ns/op) | Go Median (ns/op) | Diff (Go - Rust) | Ratio (Go / Rust) | Rust StdDev | Go StdDev |")
             lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
             for sc in suite["scenarios"]:

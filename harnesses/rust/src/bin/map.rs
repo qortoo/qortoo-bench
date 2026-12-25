@@ -105,6 +105,14 @@ fn time_calls<T>(
     (elapsed, returned)
 }
 
+fn read_string(map: &Map, key: &str) -> Result<Option<String>, DatatypeError> {
+    #[cfg(feature = "list")]
+    let result = map.get(key).map(|v| v.deserialize()).transpose();
+    #[cfg(not(feature = "list"))]
+    let result = map.get(key);
+    result
+}
+
 fn run_case(contract: &Contract, scenario: &Scenario, profile: &str) -> serde_json::Value {
     let operations = match profile {
         "smoke" => scenario.smoke_budget,
@@ -152,6 +160,9 @@ fn run_case(contract: &Contract, scenario: &Scenario, profile: &str) -> serde_js
             .collect()
     };
 
+    #[cfg(feature = "list")]
+    let value_string = |value: qortoo::QValue| value.deserialize::<String>().unwrap();
+    #[cfg(not(feature = "list"))]
     let value_string = |value: serde_json::Value| value.as_str().expect("JSON string").to_owned();
     let (elapsed_ns, returned) = match scenario.operation {
         Operation::Insert | Operation::Overwrite | Operation::Put => time_calls(
@@ -159,7 +170,7 @@ fn run_case(contract: &Contract, scenario: &Scenario, profile: &str) -> serde_js
             |key| map.put(key, &contract.replacement),
             value_string,
         ),
-        Operation::Get => time_calls(&keys, |key| map.get::<String>(key), std::convert::identity),
+        Operation::Get => time_calls(&keys, |key| read_string(&map, key), std::convert::identity),
         Operation::Remove => time_calls(&keys, |key| map.remove(key), value_string),
         Operation::Transaction => {
             let keys = Arc::new(keys.clone());
@@ -185,7 +196,7 @@ fn run_case(contract: &Contract, scenario: &Scenario, profile: &str) -> serde_js
         .into_iter()
         .zip(returned)
         .map(|(key, returned)| Entry {
-            final_value: map.get::<String>(&key).unwrap(),
+            final_value: read_string(&map, &key).unwrap(),
             key,
             returned,
         })

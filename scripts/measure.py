@@ -29,7 +29,7 @@ from comparison import (
     validate_measured_samples,
 )
 from snapshot_contract import collect_samples
-from suite_registry import CENTRAL_VALIDATORS, MAP_MINIMUM_REVISIONS, datatype_contract_version, includes_revision, load_suite, select_suites
+from suite_registry import VERSIONED_SUITES, CENTRAL_VALIDATORS, MAP_MINIMUM_REVISIONS, datatype_contract_version, includes_revision, load_suite, sample_command, select_suites
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,7 +56,7 @@ def main():
         input_paths.append(args.environment.resolve())
     for suite, contract, contract_path in resolved:
         input_paths.extend([ROOT / f"suites/{suite['id']}.json", contract_path])
-        if suite["id"] != "snapshot":
+        if suite["id"] in VERSIONED_SUITES:
             input_paths.append(ROOT / "contracts" / f"{suite['id']}-v2.json")
     input_hashes = {str(p.relative_to(ROOT)): checksum(p) for p in input_paths}
 
@@ -151,7 +151,7 @@ def main():
                     adapter = suite["implementations"][impl]
                     binary = binaries[(impl, adapter["harness"], adapter["executable"])]
                     label = f"{suite_id}-{impl}-warmup-{sc_id}"
-                    run(label, [str(binary), str(contract_path), "full", sc_id])
+                    run(label, sample_command(binary, contract_path, "full", sc_id, impl))
                     sample = json.loads((output / f"{label}.stdout.log").read_text())
                     CENTRAL_VALIDATORS[suite_id].validate_sample(sample, contract, scenario, impl, "full")
                     sample["warmup"] = True
@@ -172,7 +172,7 @@ def main():
                         adapter = suite["implementations"][impl]
                         binary = binaries[(impl, adapter["harness"], adapter["executable"])]
                         label = f"{suite_id}-{impl}-full-{sc_id}-r{r:02d}"
-                        run(label, [str(binary), str(contract_path), "full", sc_id])
+                        run(label, sample_command(binary, contract_path, "full", sc_id, impl))
                         sample = json.loads((output / f"{label}.stdout.log").read_text())
                         CENTRAL_VALIDATORS[suite_id].validate_sample(sample, contract, scenario, impl, "full")
                         sample["round_index"] = r

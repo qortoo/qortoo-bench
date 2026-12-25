@@ -3,14 +3,17 @@
 import json
 import re
 import subprocess
+import sys
 
 import counter_contract
+import list_contract
 import map_contract
 import snapshot_contract
 import variable_contract
 from contract_support import require
 
-VALIDATORS = {"counter": counter_contract, "map": map_contract, "variable": variable_contract}
+VERSIONED_SUITES = {"counter": counter_contract, "map": map_contract, "variable": variable_contract}
+VALIDATORS = {**VERSIONED_SUITES, "list": list_contract}
 CENTRAL_VALIDATORS = {**VALIDATORS, "snapshot": snapshot_contract}
 MAP_MINIMUM_REVISIONS = {
     "rust": "9361c4ab4adf0b8c1e0ac0184f9e9da8df98797e",
@@ -39,17 +42,32 @@ def includes_revision(root, component, sha):
     return True
 
 
+def sample_command(binary, path, profile, scenario, implementation):
+    command = [str(binary), str(path), profile, scenario]
+    if path.name == "list.json":
+        return [sys.executable, list_contract.__file__, *command, implementation]
+    return command
+
+
+def has_list(root, component):
+    path = {"rust": "rust/src/datatypes/list.rs", "go": "go/list.go"}[component]
+    return (root / "_sources" / path).is_file()
+
+
 def available_suites(root):
     """Use both SDK histories so old reproducible requests can still run."""
     suites = set(VALIDATORS)
     if not all(includes_revision(root, component, sha) for component, sha in MAP_MINIMUM_REVISIONS.items()):
         suites.remove("map")
+    if not all(has_list(root, component) for component in ("rust", "go")):
+        suites.remove("list")
     return suites
 
 
 def select_suites(root, requested):
     available = available_suites(root)
     if requested:
+        require("list" not in requested or "list" in available, "List suite requires both List SDKs")
         require(set(requested) <= available, "Map suite requires SDKs containing the Map ABI and Go binding")
         return list(dict.fromkeys(requested))
     omitted = sorted(set(VALIDATORS) - available)
@@ -90,7 +108,7 @@ def load_suite(root, lock, name="counter", *, datatype_version=1):
         require(suite["implementations"]["rust"]["component"] in dependencies(suite["implementations"]["go"]["component"]), "Go adapter must depend on the Rust SDK")
     require(suite["metric"] == metric, "unsupported suite metric")
     require(datatype_version in {1, 2}, "unsupported datatype contract version")
-    if name in VALIDATORS and datatype_version == 2:
+    if name in VERSIONED_SUITES and datatype_version == 2:
         suite["contract"] = f"contracts/{name}-v2.json"
     path = root / suite["contract"]
     contract = json.loads(path.read_text())

@@ -166,18 +166,17 @@ func runMapRound(contract mapContract, scenario mapScenario, profile string) any
 		}
 	}
 
-	valueString := func(value any) string { return value.(string) }
 	var elapsed int64
 	var returned []*string
 	switch scenario.Operation {
 	case "Insert", "Overwrite", "Put":
-		elapsed, returned = timeMapCalls(keys, func(key string) (any, bool, error) {
+		elapsed, returned = timeMapCalls(keys, func(key string) (mapValue, bool, error) {
 			return m.Put(key, contract.Replacement)
 		}, valueString)
 	case "Get":
 		elapsed, returned = timeMapCalls(keys, func(key string) (string, bool, error) {
 			var value string
-			found, err := m.Get(key, &value)
+			found, err := readMap(m, key, &value)
 			return value, found, err
 		}, func(value string) string { return value })
 	case "Remove":
@@ -206,7 +205,7 @@ func runMapRound(contract mapContract, scenario mapScenario, profile string) any
 	for i, key := range keys {
 		entries[i] = mapEntry{Key: key, Returned: returned[i]}
 		var value string
-		found, err := m.Get(key, &value)
+		found, err := readMap(m, key, &value)
 		mustMapCall(err)
 		if found {
 			entries[i].FinalValue = &value

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "list/v1",
+  "initial_elements": 4096,
+  "json_bytes": 64,
+  "batch_width": 16,
+  "elements_per_round": 256,
+  "positions": [
+    "front",
+    "middle",
+    "end"
+  ],
+  "operations": [
+    "Insert",
+    "Get",
+    "Update",
+    "Delete"
+  ],
+  "execution": {
+    "realtime": false,
+    "handler_registered": false,
+    "measurement_threads": 1,
+    "warmup_rounds": 1,
+    "measured_rounds": 10,
+    "smoke_warmup_rounds": 0,
+    "smoke_rounds": 1
+  },
+  "scenarios": [
+    {"id": "Insert-front", "operation": "Insert", "position": "front", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "InsertMany-front", "operation": "InsertMany", "position": "front", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Insert-middle", "operation": "Insert", "position": "middle", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "InsertMany-middle", "operation": "InsertMany", "position": "middle", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Insert-end", "operation": "Insert", "position": "end", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "InsertMany-end", "operation": "InsertMany", "position": "end", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Get-front", "operation": "Get", "position": "front", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "GetMany-front", "operation": "GetMany", "position": "front", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Get-middle", "operation": "Get", "position": "middle", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "GetMany-middle", "operation": "GetMany", "position": "middle", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Get-end", "operation": "Get", "position": "end", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "GetMany-end", "operation": "GetMany", "position": "end", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Update-front", "operation": "Update", "position": "front", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "UpdateMany-front", "operation": "UpdateMany", "position": "front", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Update-middle", "operation": "Update", "position": "middle", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "UpdateMany-middle", "operation": "UpdateMany", "position": "middle", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Update-end", "operation": "Update", "position": "end", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "UpdateMany-end", "operation": "UpdateMany", "position": "end", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Delete-front", "operation": "Delete", "position": "front", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "DeleteMany-front", "operation": "DeleteMany", "position": "front", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Delete-middle", "operation": "Delete", "position": "middle", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "DeleteMany-middle", "operation": "DeleteMany", "position": "middle", "width": 16, "budget": 16, "smoke_budget": 16},
+    {"id": "Delete-end", "operation": "Delete", "position": "end", "width": 1, "budget": 256, "smoke_budget": 256},
+    {"id": "DeleteMany-end", "operation": "DeleteMany", "position": "end", "width": 16, "budget": 16, "smoke_budget": 16}
+  ]
+}

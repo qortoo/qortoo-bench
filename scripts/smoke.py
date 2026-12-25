@@ -22,7 +22,7 @@ from bench_support import (
     validate_compatibility,
     validate_build_dependencies,
 )
-from suite_registry import VALIDATORS, datatype_contract_version, load_suite, select_suites
+from suite_registry import VERSIONED_SUITES, VALIDATORS, datatype_contract_version, load_suite, sample_command, select_suites
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +43,7 @@ def main():
     input_paths = [lock_path, ROOT / "components.json"]
     for suite, contract, contract_path in resolved:
         input_paths.extend([ROOT / f"suites/{suite['id']}.json", contract_path])
-        if suite["id"] != "snapshot":
+        if suite["id"] in VERSIONED_SUITES:
             input_paths.append(ROOT / "contracts" / f"{suite['id']}-v2.json")
     input_hashes = {str(p.relative_to(ROOT)): checksum(p) for p in input_paths}
 
@@ -97,7 +97,7 @@ def main():
                 for implementation, adapter in suite["implementations"].items():
                     binary = binaries[(implementation, adapter["harness"], adapter["executable"])]
                     label = f"{suite['id']}-{implementation}-smoke-{scenario['id']}"
-                    run(label, [str(binary), str(contract_path), "smoke", scenario["id"]])
+                    run(label, sample_command(binary, contract_path, "smoke", scenario["id"], implementation))
                     sample = json.loads((output / f"{label}.stdout.log").read_text())
                     VALIDATORS[suite["id"]].validate_sample(sample, contract, scenario, implementation, "smoke")
                     samples.append(sample)

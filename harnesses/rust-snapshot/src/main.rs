@@ -193,6 +193,9 @@ fn main() {
             let mut seed = PAYLOAD_SEED;
             let text = payload(bytes - 2, pattern, &mut seed);
             let json = format!("\"{text}\"");
+            #[cfg(feature = "list")]
+            source.set(qortoo::QJson(json.as_bytes())).unwrap();
+            #[cfg(not(feature = "list"))]
             source.set_raw(json.as_bytes()).unwrap();
             source.sync().unwrap();
             assert_eq!(source.get_state_bytes(), bytes as u64);
@@ -201,7 +204,12 @@ fn main() {
                 &source,
                 &format!("{size}-{pattern}"),
                 |client| client.subscribe_datatype(KEY).build_variable().unwrap(),
-                |replica| assert_eq!(&*replica.get_raw(), json.as_bytes()),
+                |replica| {
+                    #[cfg(feature = "list")]
+                    assert_eq!(replica.get().as_bytes(), json.as_bytes());
+                    #[cfg(not(feature = "list"))]
+                    assert_eq!(&*replica.get_raw(), json.as_bytes());
+                },
             );
         }
         [
@@ -246,6 +254,9 @@ fn measure_map(run: &Run<'_>, writer: &Client, pattern: &'static str, tombstones
     peer.sync().unwrap();
     map.transaction("delete", |map| {
         for index in 0..ENTRIES {
+            #[cfg(feature = "list")]
+            map.remove(&format!("removed-{index:05}"))?;
+            #[cfg(not(feature = "list"))]
             map.remove_raw(&format!("removed-{index:05}"))?;
         }
         Ok(())

@@ -10,6 +10,7 @@ import shutil
 import subprocess
 
 from contract_support import require
+from suite_registry import has_list
 
 
 def git(path, *args):
@@ -117,8 +118,11 @@ def build_harnesses(root, resolved, output_dir, env, go, run_fn):
     features = ["map"] if with_map else []
     if any(contract["id"].endswith("/v2") for _, contract, _ in resolved):
         features.append("json-read")
-    rust_feature = ["--features", ",".join(features)] if features else []
-    go_tags = ["-tags", "qortoo_map"] if with_map else []
+    rust_list = has_list(root, "rust")
+    tags = ["qortoo_map"] if with_map else []
+    if has_list(root, "go"):
+        tags.append("qortoo_list")
+    go_tags = ["-tags", ",".join(tags)] if tags else []
 
     def preserve(path, name):
         shutil.copyfile(path, output_dir / name)
@@ -136,9 +140,12 @@ def build_harnesses(root, resolved, output_dir, env, go, run_fn):
         shutil.copyfile(root / "_sources/rust/Cargo.lock", harness / "Cargo.lock")
         run_fn(f"rust-lock-{number}", ["cargo", "update", "--workspace"], harness)
         preserve(harness / "Cargo.lock", f"rust-{number}.lock")
-        features = rust_feature if directory == "harnesses/rust" else []
+        enabled = features.copy() if directory == "harnesses/rust" else []
+        if rust_list:
+            enabled.append("list")
+        rust_feature = ["--features", ",".join(enabled)] if enabled else []
         label = "rust-build" if directory == "harnesses/rust" else "rust-snapshot-build"
-        run_fn(label, ["cargo", "build", "--release", "--locked", "--bins", *features], harness)
+        run_fn(label, ["cargo", "build", "--release", "--locked", "--bins", *rust_feature], harness)
         rust_paths[directory] = harness
     for directory, executable in rust_adapters:
         binaries[("rust", directory, executable)] = rust_paths[directory] / "target/release" / executable
@@ -155,12 +162,13 @@ def build_harnesses(root, resolved, output_dir, env, go, run_fn):
         preserve(harness / "go.mod", f"go-{number}.mod")
         preserve(harness / "go.sum", f"go-{number}.sum")
         go_paths[directory] = harness
+        run_fn(f"go-tests-{number}", [go, "test", "-a", "-count=1", "-mod=readonly", "-v", *go_tags, "."], harness)
     for directory, executable in sorted(go_adapters):
         harness = go_paths[directory]
-        run_fn(f"go-tests-{executable}", [go, "test", "-a", "-count=1", "-mod=readonly", "-v", *go_tags, "."], harness)
         binary = output_dir / f"{executable}-go"
+        sources = ["client.go", "list.go"] if executable == "list" else ["."]
         # External C libraries do not invalidate Go's build cache.
-        run_fn(f"go-build-{executable}", [go, "build", "-a", "-mod=readonly", "-trimpath", *go_tags, "-o", str(binary), "."], harness)
+        run_fn(f"go-build-{executable}", [go, "build", "-a", "-mod=readonly", "-trimpath", *go_tags, "-o", str(binary), *sources], harness)
         binaries[("go", directory, executable)] = binary
 
     (output_dir / "build-dependencies.json").write_text(json.dumps(dependencies, sort_keys=True) + "\n")

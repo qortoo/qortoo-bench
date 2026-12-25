@@ -153,7 +153,7 @@ func runVariableRound(c variableContract, s variableScenario, profile string) va
 			if err != nil {
 				panic(err)
 			}
-			require(previous == nil, "new variable must start at null")
+			require(isNull(previous), "new variable must start at null")
 			result.Stats.VariableCreations++
 			result.Stats.SetupWrites++
 			var lastRead variablePayload
@@ -162,7 +162,7 @@ func runVariableRound(c variableContract, s variableScenario, profile string) va
 			case "Get":
 				for i := uint64(0); i < count; i++ {
 					var value variablePayload
-					if err := v.Get(&value); err != nil {
+					if err := readVariable(v, &value); err != nil {
 						panic(err)
 					}
 					lastRead = value
@@ -198,7 +198,7 @@ func runVariableRound(c variableContract, s variableScenario, profile string) va
 			}
 			result.ElapsedNS += time.Since(start).Nanoseconds()
 			var value variablePayload
-			if err := v.Get(&value); err != nil {
+			if err := readVariable(v, &value); err != nil {
 				panic(err)
 			}
 			require(value == values[len(values)-1], "unexpected final payload")

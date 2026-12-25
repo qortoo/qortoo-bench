@@ -76,11 +76,13 @@ comparing runs.
 
 ```sh
 git -C _sources/rust rev-parse HEAD
-cargo +1.97.1 build --release --locked --manifest-path harnesses/rust-snapshot/Cargo.toml
+cargo +1.97.1 build --release --locked --features list --manifest-path harnesses/rust-snapshot/Cargo.toml
 harnesses/rust-snapshot/target/release/qortoo-bench-snapshot bitcode none 1 counter wide
 harnesses/rust-snapshot/target/release/qortoo-bench-snapshot postcard zstd1 4 variable 1mib random
 harnesses/rust-snapshot/target/release/qortoo-bench-snapshot bitcode zstd1 1 map repeated retained
 ```
+
+The `list` feature selects the shared JSON value API used by the pinned SDK. The central runner selects the API automatically for each SDK revision.
 
 Pass the codec (`bitcode` or `postcard`), compression (`none` or `zstd1`),
 and reader count, followed by one of these workload selectors.

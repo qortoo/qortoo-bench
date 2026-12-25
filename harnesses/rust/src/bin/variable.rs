@@ -132,7 +132,7 @@ fn main() {
             .build_variable()
             .unwrap();
         let value = payload(0, spec.json_bytes);
-        assert!(variable.set(&value).unwrap().is_null());
+        assert!(is_null(&variable.set(&value).unwrap()));
         println!(
             "{}",
             qortoo_bench_sdk::measure_json(
@@ -180,23 +180,16 @@ fn main() {
             .create_datatype(format!("variable-{done}"))
             .build_variable()
             .expect("variable must build");
-        assert!(
-            variable
-                .set(&values[0])
-                .expect("seed must succeed")
-                .is_null()
-        );
+        let mut previous = variable.set(&values[0]).expect("seed must succeed");
+        assert!(is_null(&previous));
         stats.variable_creations += 1;
         stats.setup_writes += 1;
         let mut last_read = None;
-        let mut previous = serde_json::Value::Null;
         let start = Instant::now();
         match scenario.operation.as_str() {
             "Get" => {
                 for _ in 0..count {
-                    last_read = Some(black_box(
-                        variable.get::<Payload>().expect("get must succeed"),
-                    ));
+                    last_read = Some(black_box(read_payload(&variable)));
                 }
             }
             "Set" | "SyncLocal" => {
@@ -226,16 +219,16 @@ fn main() {
             _ => panic!("unsupported variable operation"),
         }
         elapsed_ns += start.elapsed().as_nanos();
-        let value = variable
-            .get::<Payload>()
-            .expect("validation get must succeed");
+        let value = read_payload(&variable);
         assert_eq!(&value, values.last().expect("seed exists"));
         if read {
             assert_eq!(last_read.as_ref(), Some(&values[0]));
         }
         let previous_sequence = if matches!(scenario.operation.as_str(), "Set" | "SyncLocal") {
-            let previous: Payload =
-                serde_json::from_value(previous).expect("previous value must decode");
+            #[cfg(feature = "list")]
+            let previous: Payload = previous.deserialize().unwrap();
+            #[cfg(not(feature = "list"))]
+            let previous: Payload = serde_json::from_value(previous).unwrap();
             assert_eq!(previous, values[values.len() - 2]);
             Some(previous.sequence)
         } else {
@@ -282,4 +275,22 @@ fn main() {
         "{}",
         serde_json::to_string(&sample).expect("serialize sample")
     );
+}
+
+#[cfg(feature = "list")]
+fn is_null(value: &qortoo::QValue) -> bool {
+    value.as_bytes() == b"null"
+}
+
+#[cfg(not(feature = "list"))]
+fn is_null(value: &serde_json::Value) -> bool {
+    value.is_null()
+}
+
+fn read_payload(variable: &qortoo::Variable) -> Payload {
+    #[cfg(feature = "list")]
+    let result = variable.get().deserialize();
+    #[cfg(not(feature = "list"))]
+    let result = variable.get();
+    result.expect("get must succeed")
 }
