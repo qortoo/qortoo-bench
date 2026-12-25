@@ -68,7 +68,7 @@ class ListContractTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate(**change)
 
-    def test_list_requires_both_sdks_and_uses_its_own_contract_version(self):
+    def test_list_requires_both_sdks_and_selects_json_contract(self):
         lock = json.loads((ROOT / "sources.lock.json").read_text())
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -80,4 +80,27 @@ class ListContractTests(unittest.TestCase):
                 source.touch()
             self.assertEqual(select_suites(root, ["list"]), ["list"])
         _, contract, _ = load_suite(ROOT, lock, "list", datatype_version=2)
-        self.assertEqual(contract["id"], "list/v1")
+        self.assertEqual(contract["id"], "list/v2")
+        list_contract.validate_contract(contract)
+
+    def test_json_array_size_budgets_and_order(self):
+        contract = json.loads((ROOT / "contracts/list-v2.json").read_text())
+        cases = [s for s in contract["scenarios"] if s["operation"] == "ToJSON"]
+        self.assertEqual(len(cases), 6)
+        for scenario in cases:
+            case, _, expected = list_contract.model(contract, scenario, "smoke")
+            self.assertEqual(case["reads"], 1)
+            self.assertEqual(len(expected), scenario["initial_entries"])
+            self.assertLess(expected[0], expected[-1])
+            size = len(json.dumps(expected, separators=(",", ":")))
+            for profile, count in [("smoke", 1), ("full", scenario["budget"])]:
+                sample = dict(schema_version=1, contract_id="list/v2", scenario=scenario["id"],
+                              implementation="go", profile=profile, operations=count,
+                              elapsed_ns=count * 10, ns_per_op=10, output_bytes=size)
+                list_contract.validate_sample(sample, contract, scenario, "go", profile)
+                for bad in [dict(output_bytes=size-1), dict(operations=count+1), dict(ns_per_op=1)]:
+                    with self.assertRaises(ValueError):
+                        list_contract.validate_sample({**sample, **bad}, contract, scenario, "go", profile)
+        cases[0]["initial_entries"] += 1
+        with self.assertRaises(ValueError):
+            list_contract.validate_contract(contract)

@@ -68,15 +68,20 @@ the other leg's build and timed samples. The host invokes the trusted image-owne
 sample runner; container startup, pause/unpause, Docker calls, and build work are
 outside each harness's recorded timing boundaries.
 
-Each leg runs one discarded warmup and ten measured rounds for every scenario and
-implementation, with the existing workload budgets and validators. Base/head are
-adjacent for each case; their order reverses each measured round. Rust/Go order
-also reverses each round. Both legs use the same suite and contract versions. If both SDK pairs
-support the shared JSON API, they use v2 with 660 measured samples and 66 warmup
-samples per leg. Otherwise they use v1, with 580 measured samples and 58 warmups
-when both pairs support Map, or 340 measured samples and 34 warmups for Counter
-and Variable only. Both legs share a host and resource limits. Shared runner load can still
-affect observations.
+### Scenario coverage
+
+The PR workflow defaults to `core`. Select `full` for changes to workload scaling, boundary cases or position-dependent behavior. The local comparison CLI defaults to `full` and accepts `--coverage core`. Both modes keep the full per-scenario budgets, one discarded warmup and ten measured rounds per SDK. Each round alternates the order of the two SDKs and the order of the adjacent base and head samples. Shared runner load can still affect measurements.
+
+| Suite | Core selection | Additional Full coverage |
+| --- | --- | --- |
+| Counter | IncreaseBy, GetValue, Transaction and ordinary ToJSON in v2 | Minimum int64 in v2 or lifecycle cases in v1 |
+| Variable | Set, Get and Transaction at 64 B and ToJSON at 16 KiB in v2 | Other payloads and v1 SyncLocal |
+| Map | Key operations at 1,000 entries and, in v2, Transaction at 1,000 and ToJSON at 10,000 | Other entry counts |
+| List | Single and batched Insert, Get, Update and Delete in the middle and v2 ToJSON at 1,000 entries of 64 B | Front and end positions and other JSON sizes |
+
+Both legs use the same contract versions and supported suites. With v2 and List, Core selects 22 of 63 scenarios per SDK. This yields 440 measured samples and 44 warmups per leg, compared with 1,260 and 126 for Full. Older SDKs can omit unsupported suites. The [selection rules](../scripts/candidate_contract.py) define the cases for each contract version.
+
+The input snapshot retains each complete contract. The candidate series digest covers the selected scenarios, and the candidate context records coverage. Earlier artifacts without a coverage field use Full. Official main measurements retain all supported scenarios and Snapshot. Exploratory studies such as native collection comparisons and direct engine probes run separately on demand.
 
 Actual dependency lockfiles and hashes are retained for each leg. Different SDK
 dependency graphs are visible inputs, not hidden adjustments. The comparison
@@ -97,7 +102,7 @@ JSON/Markdown, status, and bounded diagnostics. Failed preparation, compatibilit
 or measurement produces a failed workflow and diagnostic artifacts, not a success
 comparison. Artifacts are retained for 30 days.
 
-Repeated authenticated requests for the same SDK/PR/head may cancel duplicate
+Repeated authenticated requests for the same SDK/PR/head and coverage may cancel duplicate
 comparison jobs. Different heads use separate groups, so delayed events cannot
 cancel a newer head. A head that changes before resolution is skipped; an already
 accepted comparison may finish and remains labeled with its frozen head. Candidate
@@ -113,6 +118,8 @@ gh workflow run candidate.yml --repo qortoo/qortoo-bench --ref main \
   -f source_component=go -f source_pr=<number> \
   -f source_sha=<full-head-sha> -f source_run_id=<SDK-PR-event-run-id>
 ```
+
+Add `-f coverage=full` to request every supported PR scenario.
 
 The successful PR event run must come from `.github/workflows/benchmark-pr.yml`.
 Rerunning an old event after the PR head changes does not substitute the new head.

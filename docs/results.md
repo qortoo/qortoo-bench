@@ -32,7 +32,7 @@ implementation. It records 66 samples with all three v2 contracts and sets
 
 A full measurement run (`make bench`) executes:
 - 1 discarded warmup round per scenario/implementation (saved to `warmup-samples.json`).
-- 10 measured rounds per scenario and implementation (660 SDK operation samples with all three v2 contracts, saved to `samples.json`).
+- 10 measured rounds per scenario and implementation (1,260 SDK operation samples with all four v2 contracts, saved to `samples.json`).
 - Interleaved execution order across measured rounds (`Rust -> Go` on even rounds, `Go -> Rust` on odd rounds) to mitigate host condition drift.
 - Statistical summary including min, max, mean, median, standard deviation, and p95 latency.
 - Same-host comparison data saved to `comparison.json` and human-readable `comparison.md`.

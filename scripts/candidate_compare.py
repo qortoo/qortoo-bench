@@ -11,7 +11,7 @@ import subprocess
 import uuid
 
 from bench_support import checksum, git
-from candidate_contract import validate_lock
+from candidate_contract import candidate_cases, validate_lock
 from comparison import build_comparison_summary, generate_markdown_report
 from contract_support import require
 from export_results import export_run, json_bytes
@@ -61,6 +61,7 @@ def compare(base, head):
     require(base['candidate']['leg'] == 'base' and head['candidate']['leg'] == 'head', 'comparison legs swapped')
     for key in ('environment', 'harness_sha', 'harness_dirty'):
         require(base[key] == head[key], f'candidate comparison conditions differ: {key}')
+    require(base['candidate'].get('coverage', 'full') == head['candidate'].get('coverage', 'full'), 'candidate coverage differs')
     for key in ('component', 'pr_number', 'base', 'head', 'dependency', 'source_run_url', 'image_id', 'harness'):
         require(base['candidate'][key] == head['candidate'][key], f'candidate context differs: {key}')
 
@@ -90,7 +91,7 @@ def comparison_report(summaries):
 
 def markdown(report):
     context = report['context']
-    lines = ['# PR candidate comparison', '', f"PR: {context['pr_url']}",
+    lines = ['# PR candidate comparison', f"Scenario coverage: {context.get('coverage', 'full')}", '', f"PR: {context['pr_url']}",
              f"Base: `{context['base']['sha']}`; head: `{context['head']['sha']}`", '',
              'Base/head run in separate disposable containers on one host, alternating leg order each round.',
              'Positive change means slower. Dispersion is the standard deviation across measured round means.',
@@ -104,7 +105,7 @@ def markdown(report):
     return '\n'.join(lines) + '\n'
 
 
-def execute(selection, output, smoke=False):
+def execute(selection, output, smoke=False, coverage='full'):
     require(selection['status'] == 'selected', 'candidate selection is not active')
     require(not output.exists(), 'candidate output must be new')
     output.mkdir(parents=True)
@@ -124,7 +125,9 @@ def execute(selection, output, smoke=False):
     status = {'status': 'running', 'channel': 'candidate', 'smoke': smoke, 'started_at_utc': datetime.now(timezone.utc).isoformat()}
     try:
         for leg in ('base', 'head'):
-            validate_lock(selection['locks'][leg])
+            lock = selection['locks'][leg]
+            lock['candidate']['coverage'] = coverage
+            validate_lock(lock)
         require(git(ROOT, 'rev-parse', 'HEAD') == selection['harness']['sha'], 'candidate harness commit changed')
         dirty = bool(git(ROOT, 'status', '--porcelain', '--untracked-files=all'))
         require(selection['harness']['dirty'] or not dirty, 'trusted CI harness is dirty')
@@ -158,6 +161,7 @@ def execute(selection, output, smoke=False):
         suite_names = sorted(common_suites)
         print(f"Comparing v{datatype_version} suites available on both legs: {', '.join(suite_names)}", flush=True)
         resolved = [load_suite(ROOT, selection['locks']['base'], suite, datatype_version=datatype_version) for suite in suite_names]
+        resolved = [(suite, candidate_cases(contract, coverage), path) for suite, contract, path in resolved]
         suite_args = [arg for suite in suite_names for arg in ('--suite', suite)]
         for name in containers.values():
             command(['docker', 'unpause', name])
@@ -237,9 +241,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--selection', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--coverage', choices=['core', 'full'], default='full')
     parser.add_argument('--smoke', action='store_true', help='validate both legs without exporting performance results')
     args = parser.parse_args()
-    execute(read_json(args.selection), args.output.resolve(), args.smoke)
+    execute(read_json(args.selection), args.output.resolve(), args.smoke, args.coverage)
 
 
 if __name__ == '__main__':

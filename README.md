@@ -75,7 +75,7 @@ make bench SUITE=map SOURCE_ROOT=.. GO=/opt/homebrew/opt/go@1.27/bin/go
 
 Full measurement executes:
 - 1 discarded warmup round per scenario/implementation.
-- 10 measured rounds per scenario/implementation (660 SDK operation samples for Counter, Variable and Map v2, plus 480 when List v1 is available).
+- 10 measured rounds per scenario/implementation (660 SDK operation samples for Counter, Variable and Map v2, plus 600 for List v2 or 480 for List v1).
 - Interleaved execution order across measured rounds (`Rust -> Go` on even rounds, `Go -> Rust` on odd rounds).
 - Per-scenario statistical summary (min, max, mean, median, stddev, p95) and same-host comparison report (`comparison.md`, `comparison.json`).
 
