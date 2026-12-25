@@ -118,7 +118,7 @@ def validate_run(run_dir, environment, channel, run_url, raw):
     require(channel in {"official", "exploratory", "candidate"}, "unsupported channel")
     if "candidate" in metadata:
         require(channel == "candidate" and metadata["performance_baseline"] is False, "PR results cannot be promoted to official data")
-        from candidate_contract import validate_lock
+        from candidate_contract import candidate_cases, validate_lock
         validate_lock({"candidate": metadata["candidate"], "sources": inputs["sources"],
                        "profile": inputs["build_profile"], "rust_features": inputs["rust_features"]})
     if channel == "candidate":
@@ -141,6 +141,8 @@ def validate_run(run_dir, environment, channel, run_url, raw):
         require(set(suite["implementations"]) == implementations, "unsupported implementations")
         require(suite["metric"] == metric, "unsupported SDK metric")
         require(contract["execution"]["warmup_rounds"] == 1 and contract["execution"]["measured_rounds"] == 10, "unsupported round protocol")
+        if channel == "candidate":
+            contract = candidate_cases(contract, metadata["candidate"].get("coverage", "full"))
         resolved.append((suite, contract, None))
         for scenario in contract["scenarios"]:
             for impl in suite["implementations"]:

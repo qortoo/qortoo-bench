@@ -13,6 +13,7 @@ import (
 
 type listCase struct {
 	Operation string
+	Reads     int
 	Seed      []any
 	Positions []int
 	Values    []any
@@ -36,6 +37,17 @@ func main() {
 	defer list.Close()
 	check(list.InsertMany(0, input.Seed))
 	check(list.Sync())
+	if input.Operation == "ToJSON" {
+		var raw json.RawMessage
+		start := time.Now()
+		for i := 0; i < input.Reads; i++ {
+			raw, err = list.ToJSON()
+			check(err)
+		}
+		elapsed := time.Since(start).Nanoseconds()
+		check(json.NewEncoder(os.Stdout).Encode(map[string]any{"elapsed_ns": elapsed, "output_bytes": len(raw), "final": raw}))
+		return
+	}
 	width := len(input.Values)
 	single := make([]qortoo.Value, 0, len(input.Positions))
 	batches := make([][]qortoo.Value, 0, len(input.Positions))

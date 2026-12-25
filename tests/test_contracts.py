@@ -28,7 +28,7 @@ class ContractTests(unittest.TestCase):
 
     def test_new_contracts_bridge_only_unchanged_workloads(self):
         lock = json.loads((ROOT / "sources.lock.json").read_text())
-        expected = {"counter": (5, 3), "variable": (13, 9), "map": (15, 6)}
+        expected = {"counter": (5, 3), "variable": (13, 9), "map": (15, 6), "list": (30, 24)}
         for name, (case_count, legacy_count) in expected.items():
             with self.subTest(name=name):
                 suite, contract, _ = load_suite(ROOT, lock, name, datatype_version=2)

@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bench_support import (build_harnesses, check_toolchains, checksum, prepare_sources,
                            setup_environment, stage_native_sdk, validate_build_dependencies,
                            validate_compatibility, validate_source)
-from candidate_contract import validate_lock
+from candidate_contract import candidate_cases, validate_lock
 from central_inputs import environment
 from comparison import validate_measured_samples
 from contract_support import require
@@ -136,6 +136,8 @@ def finalize(state):
         require(checksum(ROOT / name) == sha, 'candidate inputs changed')
     samples = json.loads((OUTPUT / 'samples.json').read_text())
     suites = [load_suite(ROOT, state['lock'], name, datatype_version=state['datatype_version']) for name in state['metadata']['suite_ids']]
+    coverage = state['metadata']['candidate']['coverage']
+    suites = [(s, candidate_cases(c, coverage), p) for s, c, p in suites]
     validate_measured_samples(samples, suites, expected_rounds=10, expected_profile='full')
     state['metadata'].update(status='passed', validated_samples=len(samples), performance_baseline=False,
                              completed_at_utc=datetime.now(timezone.utc).isoformat())

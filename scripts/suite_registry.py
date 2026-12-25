@@ -12,8 +12,8 @@ import snapshot_contract
 import variable_contract
 from contract_support import require
 
-VERSIONED_SUITES = {"counter": counter_contract, "map": map_contract, "variable": variable_contract}
-VALIDATORS = {**VERSIONED_SUITES, "list": list_contract}
+VALIDATORS = {"counter": counter_contract, "map": map_contract, "variable": variable_contract, "list": list_contract}
+VERSIONED_SUITES = frozenset(VALIDATORS)
 CENTRAL_VALIDATORS = {**VALIDATORS, "snapshot": snapshot_contract}
 MAP_MINIMUM_REVISIONS = {
     "rust": "9361c4ab4adf0b8c1e0ac0184f9e9da8df98797e",
@@ -44,7 +44,7 @@ def includes_revision(root, component, sha):
 
 def sample_command(binary, path, profile, scenario, implementation):
     command = [str(binary), str(path), profile, scenario]
-    if path.name == "list.json":
+    if path.name in ("list.json", "list-v2.json"):
         return [sys.executable, list_contract.__file__, *command, implementation]
     return command
 

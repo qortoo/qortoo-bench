@@ -1,9 +1,14 @@
 name: PR candidate benchmark
-run-name: "Candidate ${{ inputs.source_component }} PR #${{ inputs.source_pr }} at ${{ inputs.source_sha }}"
+run-name: "Candidate ${{ inputs.source_component }} PR #${{ inputs.source_pr }} at ${{ inputs.source_sha }} (${{ inputs.coverage }})"
 
 on:
   workflow_dispatch:
     inputs:
+      coverage:
+        description: PR scenario coverage
+        type: choice
+        options: [core, full]
+        default: core
       source_component:
         description: SDK component (rust or go)
         type: choice
@@ -58,9 +63,9 @@ jobs:
   compare:
     needs: resolve
     if: needs.resolve.outputs.should_run == 'true'
-    # Only duplicate requests for one head can cancel each other.
+    # Only duplicate requests for one head and coverage level can cancel each other.
     concurrency:
-      group: candidate-${{ inputs.source_component }}-${{ inputs.source_pr }}-${{ inputs.source_sha }}
+      group: candidate-${{ inputs.source_component }}-${{ inputs.source_pr }}-${{ inputs.source_sha }}-${{ inputs.coverage }}
       cancel-in-progress: true
     runs-on: ubicloud-standard-4-ubuntu-2404
     env:
@@ -83,9 +88,10 @@ jobs:
           path: ._runtime
       - name: Compare base and head on this host
         env:
+          COVERAGE: ${{ inputs.coverage }}
           CANDIDATE_RUN_URL: https://github.com/qortoo/qortoo-bench/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
         run: |
-          python3 scripts/candidate_compare.py --selection ._runtime/candidate-selection.json --output ._runtime/candidate
+          python3 scripts/candidate_compare.py --coverage "$COVERAGE" --selection ._runtime/candidate-selection.json --output ._runtime/candidate
           cat ._runtime/candidate/comparison.md >> "$GITHUB_STEP_SUMMARY"
       - name: Retain candidate-only results and diagnostics
         if: always()

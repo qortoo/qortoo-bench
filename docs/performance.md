@@ -41,6 +41,10 @@ The workflow guides cover source selection, credentials, results, and recovery.
 Main requests retain the exact push SHA; PR comparisons retain the selected
 base/head revisions. Local uncommitted SDK changes are not measurement inputs.
 
+## Measurement coverage
+
+PR comparisons use [Core scenarios](pr-candidates.md#scenario-coverage) by default. Choose Full for a PR that needs more sizes or positions. Main measurements run the complete supported contracts to keep official history comparable. Run separate studies on demand for questions outside those contracts, such as how a local operation compares with a native collection.
+
 ## Interpret results
 
 Rust/Go latency differences describe complete public API paths, including

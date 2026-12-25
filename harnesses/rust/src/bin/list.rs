@@ -10,6 +10,8 @@ use serde_json::json;
 struct Case {
     operation: String,
     seed: Vec<String>,
+    #[serde(default)]
+    reads: usize,
     positions: Vec<usize>,
     values: Vec<String>,
 }
@@ -20,6 +22,20 @@ fn main() {
     let list = client.create_datatype("items").build_list().unwrap();
     list.insert_many(0, case.seed).unwrap();
     list.sync().unwrap();
+    if case.operation == "ToJSON" {
+        let mut bytes = Vec::new();
+        let start = Instant::now();
+        for _ in 0..case.reads {
+            bytes = std::hint::black_box(serde_json::to_vec(&list.to_json().unwrap()).unwrap());
+        }
+        let elapsed = start.elapsed().as_nanos();
+        let values: Vec<String> = serde_json::from_slice(&bytes).unwrap();
+        println!(
+            "{}",
+            json!({"elapsed_ns": elapsed, "output_bytes": bytes.len(), "final": values})
+        );
+        return;
+    }
     let width = case.values.len();
     let mut single = Vec::with_capacity(case.positions.len());
     let mut batches = Vec::with_capacity(case.positions.len());

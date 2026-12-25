@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 from candidate_compare import comparison_report, docker_command, schedule
-from candidate_contract import validate_lock
+from candidate_contract import candidate_cases, validate_lock
+from comparison import build_comparison_summary
 from central_inputs import cpu_identity, resolve
 from export_results import digest, export_run, json_bytes
 from pr_inputs import select
@@ -139,6 +140,56 @@ class CandidateTests(unittest.TestCase):
         head['environment']['cpu'] = 'another-host'
         with self.assertRaisesRegex(ValueError, 'conditions differ'):
             comparison_report({'base': base, 'head': head})
+
+    def test_coverage_preserves_budgets_and_pairing_for_both_contract_versions(self):
+        for version, count in [(1, 18), (2, 22)]:
+            full = [load_suite(ROOT, self.lock, name, datatype_version=version) for name in sorted(VALIDATORS)]
+            original = deepcopy(full)
+            core = [(s, candidate_cases(c, 'core'), path) for s, c, path in full]
+            self.assertEqual(full, original)
+            self.assertEqual(len(list(schedule(core))), count * 2 * 2 * 11)
+            for (_, contract, _), (_, selected, _) in zip(full, core):
+                self.assertEqual(candidate_cases(contract, 'full'), contract)
+                self.assertTrue(all(case in contract['scenarios'] for case in selected['scenarios']))
+                with self.assertRaisesRegex(ValueError, 'missing core scenario'):
+                    candidate_cases({**selected, 'scenarios': selected['scenarios'][1:]}, 'core')
+                with self.assertRaisesRegex(ValueError, 'invalid candidate coverage'):
+                    candidate_cases(contract, 'other')
+
+    def test_core_export_checks_exact_samples_and_rejects_promotion(self):
+        f = export_tests.ExportTests()
+        f.setUp()
+        self.addCleanup(f.doCleanups)
+        lock = self.selection()['locks']['head']
+        f.inputs['candidate'] = f.metadata['candidate'] = {**lock['candidate'], 'coverage': 'core'}
+        f.inputs['sources'] = f.metadata['sources'] = lock['sources']
+        f.write('run-inputs.json', f.inputs)
+        f.metadata['run_inputs_sha256'] = digest((f.run / 'run-inputs.json').read_bytes())
+        selected = candidate_cases(f.contract, 'core')
+        ids = {case['id'] for case in selected['scenarios']}
+        measured = [s for s in f.samples if s['scenario'] in ids]
+        warmup = [s for s in f.warmup if s['scenario'] in ids]
+        f.metadata['validated_samples'] = len(measured)
+        f.write('metadata.json', f.metadata)
+        f.write('comparison.json', build_comparison_summary(measured, [(f.suite, selected, None)], f.metadata))
+        f.write('samples.json', measured)
+        with self.assertRaisesRegex(ValueError, 'unexpected sample case'):
+            export_run(f.run, f.root / 'extra', f.environment, 'candidate')
+        f.write('warmup-samples.json', warmup[:-1])
+        with self.assertRaisesRegex(ValueError, 'missing warmup'):
+            export_run(f.run, f.root / 'missing', f.environment, 'candidate')
+        f.write('warmup-samples.json', warmup)
+        for channel in ('official', 'exploratory'):
+            with self.assertRaisesRegex(ValueError, 'cannot be promoted'):
+                export_run(f.run, f.root / channel, f.environment, channel)
+        manifest = export_run(f.run, f.output, f.environment, 'candidate')
+        self.assertEqual(manifest['candidate']['coverage'], 'core')
+        result = json.loads((f.output / 'summary.json').read_text())
+        self.assertEqual({c['scenario_id'] for c in result['suites'][0]['scenarios']}, ids)
+        base = deepcopy(result)
+        base['candidate'].update(leg='base', coverage='full')
+        with self.assertRaisesRegex(ValueError, 'coverage differs'):
+            comparison_report({'base': base, 'head': result})
 
     def test_rounds_pair_base_head_and_reverse_order_without_changing_budgets(self):
         suites = [load_suite(ROOT, self.lock, name) for name in sorted(VALIDATORS)]
