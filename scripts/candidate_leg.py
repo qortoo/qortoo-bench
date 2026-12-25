@@ -19,7 +19,7 @@ from central_inputs import environment
 from comparison import validate_measured_samples
 from contract_support import require
 from export_results import json_bytes
-from suite_registry import VALIDATORS, available_suites, datatype_contract_version, load_suite, select_suites
+from suite_registry import VALIDATORS, available_suites, datatype_contract_version, load_suite, sample_command, select_suites
 
 ROOT = Path('/work/repo')
 OUTPUT = Path('/results')
@@ -122,7 +122,7 @@ def sample(state, suite_id, scenario_id, impl, profile):
     scenario = next(item for item in contract['scenarios'] if item['id'] == scenario_id)
     adapter = suite['implementations'][impl]
     binary = state['binaries']['/'.join((impl, adapter['harness'], adapter['executable']))]
-    result = subprocess.run([binary, str(path), profile, scenario_id], env=state['env'], text=True, capture_output=True, check=True)
+    result = subprocess.run(sample_command(binary, path, profile, scenario_id, impl), env=state['env'], text=True, capture_output=True, check=True)
     require(len(result.stdout) <= 1024 * 1024, 'candidate sample exceeds budget')
     value = json.loads(result.stdout)
     VALIDATORS[suite_id].validate_sample(value, contract, scenario, impl, profile)

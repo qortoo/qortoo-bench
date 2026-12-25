@@ -54,4 +54,4 @@ allocations.
 | [Results](results.md) | Input identity, samples, and interpretation |
 | [Snapshot lifecycle benchmarks](snapshot-measurement.md) | Creation, restoration, and release scenarios, with runnable Counter, Variable, and Map subscription workloads |
 | [Result publishing](result-publishing.md) | Metrics, series, provenance, and publication |
-| [Counter](counter-measurement.md), [Variable](variable-measurement.md), and [Map](map-measurement.md) | Workloads and timing contracts |
+| [Counter](counter-measurement.md), [Variable](variable-measurement.md), [Map](map-measurement.md) and [List](list-measurement.md) | Workloads and timing contracts |

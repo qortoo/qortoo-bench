@@ -140,7 +140,8 @@ class ContractTests(unittest.TestCase):
             map_contract.validate_sample(sample, contract, scenario, "go", "smoke")
 
     @patch("suite_registry.subprocess.run")
-    def test_map_requires_both_sdk_revisions(self, run):
+    @patch("suite_registry.has_list", return_value=False)
+    def test_map_requires_both_sdk_revisions(self, has_list, run):
         ok = CompletedProcess([], 0)
         old = CompletedProcess([], 1)
         run.side_effect = [ok, ok, ok, old]

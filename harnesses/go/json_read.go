@@ -80,7 +80,7 @@ func variableJSONRound(c variableContract, s variableScenario, profile string) j
 		if p.ID == s.Payload {
 			value := makePayload(0, p.JSONBytes)
 			prior, err := v.Set(value)
-			require(err == nil && prior == nil, "invalid Variable seed")
+			require(err == nil && isNull(prior), "invalid Variable seed")
 			return measureJSON(c.ID, s.ID, profile, jsonBudget(profile, s.Budget, s.SmokeBudget), v, value)
 		}
 	}

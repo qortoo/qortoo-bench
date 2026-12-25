@@ -7,9 +7,7 @@ sizes and adds a 1 MiB case. The v1 workloads below document historical results.
 
 The `variable/v1` suite measures typed JSON Variable operations through the Rust
 and Go public APIs. Its contract is [`contracts/variable.json`](../contracts/variable.json).
-Rust uses `set` and `get<Payload>`; Go uses `Set` and `Get(&Payload)`. These are
-complete SDK calls including JSON conversion and native-boundary work, so their
-latency difference is not a pure FFI-call measurement.
+Get includes decoding the payload into a typed object. With shared JSON values, Rust calls `get().deserialize()` and Go calls `Get()` followed by `Value.Decode`. Earlier SDKs decode inside their typed getters. Timings include the Go native boundary.
 
 The suite uses the same SDK preparation, build, execution, manifest, and result
 preservation path as [Counter](counter-measurement.md). Its payloads, budgets, reset
@@ -27,10 +25,7 @@ the sequence by one within that Variable. The fixed width keeps the actual JSON
 size constant as values change. A transaction advances it once per Set. Read
 rounds retain the seeded zero sequence. The data padding must remain unchanged.
 
-Typed values, sequences, padding, key strings, and payload-size checks are
-prepared outside timing. SDK serialization, deserialization, and the dynamic
-previous-value return from Set stay inside timing. Creating prepared fixtures
-does not replace the typed SDK calls with raw JSON APIs.
+The adapters prepare typed payloads and verify sizes before timing. Set includes serialization and returning the previous value. With shared JSON values the adapters decode the last previous value only after timing. Older SDKs decode it on every Set, including discarded transaction results. A change across that boundary reflects the cost of the public write with an unused result. It does not predict the cost for a caller that decodes every previous value.
 
 ## Cases and budgets
 
@@ -77,12 +72,7 @@ budgets. This envelope counts payload bytes, not transaction metadata, retained
 server history, allocator overhead, or total process/native heap use. Released
 handles do not prove immediate native memory or thread reclamation.
 
-After timing, each chunk's entire typed value is checked against its expected
-sequence and padding. For Set and SyncLocal, the last returned previous value is
-also checked against the preceding payload. Transaction validates the final
-sequence after all ten-write commits; each Set still decodes and returns its
-previous value even when the callback discards it. Get validates its last timed
-read and its unchanged stored value.
+After timing, each chunk checks the complete final payload. Set and SyncLocal also check the last previous value against the preceding payload. Transaction checks the final sequence after all ten-write commits. Get checks its last timed read and the unchanged stored value.
 
 Samples contain the payload ID and actual JSON byte count, per-chunk values and
 previous sequence, operation statistics, and logical Variable/client release
