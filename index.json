@@ -238,15 +238,15 @@
       "channel": "official",
       "eligible_for_latest": true,
       "manifest": {
-        "path": "runs/52014851035-1/manifest.json",
-        "sha256": "ca20adc99dc667c08e813cea100d4c260e624e6d1645b80102771d14a2dd3c98"
+        "path": "runs/52015616120-1/manifest.json",
+        "sha256": "63e53ccda759959c55793a6947697cec96d7126097dda56e29f596cfbd49a386"
       },
       "request_order": [
-        52014851035,
+        52015616120,
         1
       ],
-      "run_id": "52014851035-1",
-      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52014851035/attempts/1",
+      "run_id": "52015616120-1",
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52015616120/attempts/1",
       "schema_version": 1,
       "series_ids": [
         "official/counter/635f7c6dee52013f3311cffab78cda38b52e7af404b4cf3824f1813f46764990",
@@ -263,12 +263,12 @@
         },
         "rust": {
           "repository": "https://github.com/qortoo/qortoo-rs.git",
-          "sha": "f443b2f3844c5653d708a3e8105e6d30ec9bd78f"
+          "sha": "73809ef96f9fdb4f12b02cbc227fa7a4c8c32629"
         }
       },
       "summary": {
-        "path": "runs/52014851035-1/summary.json",
-        "sha256": "1e2a29c19fd44508726e702d7049f4f0f145af64ea8789abfe530a30e3ef1248"
+        "path": "runs/52015616120-1/summary.json",
+        "sha256": "a48cc2be3cbae2f222fc950cf9e1d3187e0efdbf1cd8271c1dbaa702af2099a9"
       }
     },
     "official/counter/6b9e4d3fc51be648ef86badbac7c2ed084691b9a1e01870902b6aa053d55c05d": {
@@ -621,15 +621,15 @@
       "channel": "official",
       "eligible_for_latest": true,
       "manifest": {
-        "path": "runs/52014851035-1/manifest.json",
-        "sha256": "ca20adc99dc667c08e813cea100d4c260e624e6d1645b80102771d14a2dd3c98"
+        "path": "runs/52015616120-1/manifest.json",
+        "sha256": "63e53ccda759959c55793a6947697cec96d7126097dda56e29f596cfbd49a386"
       },
       "request_order": [
-        52014851035,
+        52015616120,
         1
       ],
-      "run_id": "52014851035-1",
-      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52014851035/attempts/1",
+      "run_id": "52015616120-1",
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52015616120/attempts/1",
       "schema_version": 1,
       "series_ids": [
         "official/counter/635f7c6dee52013f3311cffab78cda38b52e7af404b4cf3824f1813f46764990",
@@ -646,27 +646,27 @@
         },
         "rust": {
           "repository": "https://github.com/qortoo/qortoo-rs.git",
-          "sha": "f443b2f3844c5653d708a3e8105e6d30ec9bd78f"
+          "sha": "73809ef96f9fdb4f12b02cbc227fa7a4c8c32629"
         }
       },
       "summary": {
-        "path": "runs/52014851035-1/summary.json",
-        "sha256": "1e2a29c19fd44508726e702d7049f4f0f145af64ea8789abfe530a30e3ef1248"
+        "path": "runs/52015616120-1/summary.json",
+        "sha256": "a48cc2be3cbae2f222fc950cf9e1d3187e0efdbf1cd8271c1dbaa702af2099a9"
       }
     },
     "official/list/09a30a22ce2a9f89dc9d74b7f844229ff3a325d48492d68fc5b0f91e2488e5fd": {
       "channel": "official",
       "eligible_for_latest": true,
       "manifest": {
-        "path": "runs/52014851035-1/manifest.json",
-        "sha256": "ca20adc99dc667c08e813cea100d4c260e624e6d1645b80102771d14a2dd3c98"
+        "path": "runs/52015616120-1/manifest.json",
+        "sha256": "63e53ccda759959c55793a6947697cec96d7126097dda56e29f596cfbd49a386"
       },
       "request_order": [
-        52014851035,
+        52015616120,
         1
       ],
-      "run_id": "52014851035-1",
-      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52014851035/attempts/1",
+      "run_id": "52015616120-1",
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52015616120/attempts/1",
       "schema_version": 1,
       "series_ids": [
         "official/counter/635f7c6dee52013f3311cffab78cda38b52e7af404b4cf3824f1813f46764990",
@@ -683,12 +683,12 @@
         },
         "rust": {
           "repository": "https://github.com/qortoo/qortoo-rs.git",
-          "sha": "f443b2f3844c5653d708a3e8105e6d30ec9bd78f"
+          "sha": "73809ef96f9fdb4f12b02cbc227fa7a4c8c32629"
         }
       },
       "summary": {
-        "path": "runs/52014851035-1/summary.json",
-        "sha256": "1e2a29c19fd44508726e702d7049f4f0f145af64ea8789abfe530a30e3ef1248"
+        "path": "runs/52015616120-1/summary.json",
+        "sha256": "a48cc2be3cbae2f222fc950cf9e1d3187e0efdbf1cd8271c1dbaa702af2099a9"
       }
     },
     "official/list/83be594965d0bd1bd8269e8ffe402c19a68e33ce25ab5d423bd766e38703bd45": {
@@ -768,15 +768,15 @@
       "channel": "official",
       "eligible_for_latest": true,
       "manifest": {
-        "path": "runs/52014851035-1/manifest.json",
-        "sha256": "ca20adc99dc667c08e813cea100d4c260e624e6d1645b80102771d14a2dd3c98"
+        "path": "runs/52015616120-1/manifest.json",
+        "sha256": "63e53ccda759959c55793a6947697cec96d7126097dda56e29f596cfbd49a386"
       },
       "request_order": [
-        52014851035,
+        52015616120,
         1
       ],
-      "run_id": "52014851035-1",
-      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52014851035/attempts/1",
+      "run_id": "52015616120-1",
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52015616120/attempts/1",
       "schema_version": 1,
       "series_ids": [
         "official/counter/635f7c6dee52013f3311cffab78cda38b52e7af404b4cf3824f1813f46764990",
@@ -793,12 +793,12 @@
         },
         "rust": {
           "repository": "https://github.com/qortoo/qortoo-rs.git",
-          "sha": "f443b2f3844c5653d708a3e8105e6d30ec9bd78f"
+          "sha": "73809ef96f9fdb4f12b02cbc227fa7a4c8c32629"
         }
       },
       "summary": {
-        "path": "runs/52014851035-1/summary.json",
-        "sha256": "1e2a29c19fd44508726e702d7049f4f0f145af64ea8789abfe530a30e3ef1248"
+        "path": "runs/52015616120-1/summary.json",
+        "sha256": "a48cc2be3cbae2f222fc950cf9e1d3187e0efdbf1cd8271c1dbaa702af2099a9"
       }
     },
     "official/map/564a2990715cfe3901fa27fbf17f32a54edddf72b0df414b8bb22291f5f55b74": {
@@ -1123,15 +1123,15 @@
       "channel": "official",
       "eligible_for_latest": true,
       "manifest": {
-        "path": "runs/52014851035-1/manifest.json",
-        "sha256": "ca20adc99dc667c08e813cea100d4c260e624e6d1645b80102771d14a2dd3c98"
+        "path": "runs/52015616120-1/manifest.json",
+        "sha256": "63e53ccda759959c55793a6947697cec96d7126097dda56e29f596cfbd49a386"
       },
       "request_order": [
-        52014851035,
+        52015616120,
         1
       ],
-      "run_id": "52014851035-1",
-      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52014851035/attempts/1",
+      "run_id": "52015616120-1",
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52015616120/attempts/1",
       "schema_version": 1,
       "series_ids": [
         "official/counter/635f7c6dee52013f3311cffab78cda38b52e7af404b4cf3824f1813f46764990",
@@ -1148,12 +1148,12 @@
         },
         "rust": {
           "repository": "https://github.com/qortoo/qortoo-rs.git",
-          "sha": "f443b2f3844c5653d708a3e8105e6d30ec9bd78f"
+          "sha": "73809ef96f9fdb4f12b02cbc227fa7a4c8c32629"
         }
       },
       "summary": {
-        "path": "runs/52014851035-1/summary.json",
-        "sha256": "1e2a29c19fd44508726e702d7049f4f0f145af64ea8789abfe530a30e3ef1248"
+        "path": "runs/52015616120-1/summary.json",
+        "sha256": "a48cc2be3cbae2f222fc950cf9e1d3187e0efdbf1cd8271c1dbaa702af2099a9"
       }
     },
     "official/snapshot/b57925e670b5b10331b0f77e2ee785014942774acd333cbd573d9378df5acdb0": {
@@ -1296,15 +1296,15 @@
       "channel": "official",
       "eligible_for_latest": true,
       "manifest": {
-        "path": "runs/52014851035-1/manifest.json",
-        "sha256": "ca20adc99dc667c08e813cea100d4c260e624e6d1645b80102771d14a2dd3c98"
+        "path": "runs/52015616120-1/manifest.json",
+        "sha256": "63e53ccda759959c55793a6947697cec96d7126097dda56e29f596cfbd49a386"
       },
       "request_order": [
-        52014851035,
+        52015616120,
         1
       ],
-      "run_id": "52014851035-1",
-      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52014851035/attempts/1",
+      "run_id": "52015616120-1",
+      "run_url": "https://github.com/qortoo/qortoo-bench/actions/runs/52015616120/attempts/1",
       "schema_version": 1,
       "series_ids": [
         "official/counter/635f7c6dee52013f3311cffab78cda38b52e7af404b4cf3824f1813f46764990",
@@ -1321,12 +1321,12 @@
         },
         "rust": {
           "repository": "https://github.com/qortoo/qortoo-rs.git",
-          "sha": "f443b2f3844c5653d708a3e8105e6d30ec9bd78f"
+          "sha": "73809ef96f9fdb4f12b02cbc227fa7a4c8c32629"
         }
       },
       "summary": {
-        "path": "runs/52014851035-1/summary.json",
-        "sha256": "1e2a29c19fd44508726e702d7049f4f0f145af64ea8789abfe530a30e3ef1248"
+        "path": "runs/52015616120-1/summary.json",
+        "sha256": "a48cc2be3cbae2f222fc950cf9e1d3187e0efdbf1cd8271c1dbaa702af2099a9"
       }
     },
     "official/variable/2da3da06a9c8d67230fc4b75f240cb6219fd7b9d23b892a4168ce12b197c3b18": {
@@ -1811,6 +1811,6 @@
   "shards": {
     "2026-10": "a8e024831c72f71e867917b6744e683169735deb28113e831fa6f4c0a01e4a2c",
     "2026-11": "0de1e7bb6802470ad6fae3226eee256be31ce3daeac1226aa3e01f864be74b98",
-    "2026-12": "f6154dc7b324b29dc097cef39591fb9c7f9cb5289201526d83f2d51fe09ee79a"
+    "2026-12": "02fbf59793174c3ecf075043162b01e14f7e5882cb38fd4198b33026c6c438a2"
   }
 }
