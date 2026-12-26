@@ -7,6 +7,7 @@ import sys
 
 import counter_contract
 import list_contract
+import list_apply_contract
 import map_contract
 import snapshot_contract
 import variable_contract
@@ -14,7 +15,7 @@ from contract_support import require
 
 VALIDATORS = {"counter": counter_contract, "map": map_contract, "variable": variable_contract, "list": list_contract}
 VERSIONED_SUITES = frozenset(VALIDATORS)
-CENTRAL_VALIDATORS = {**VALIDATORS, "snapshot": snapshot_contract}
+CENTRAL_VALIDATORS = {**VALIDATORS, "snapshot": snapshot_contract, "list-apply": list_apply_contract}
 MAP_MINIMUM_REVISIONS = {
     "rust": "9361c4ab4adf0b8c1e0ac0184f9e9da8df98797e",
     "go": "69e530916b86e27669b7c6f96c99286f50a4cb8a",
@@ -76,6 +77,22 @@ def select_suites(root, requested):
     return sorted(available)
 
 
+def select_central_suites(root, requested):
+    paired = [name for name in requested or () if name in VALIDATORS]
+    names = select_suites(root, paired) if paired or not requested else []
+    for name, revision in (("snapshot", MAP_MINIMUM_REVISIONS["rust"]),
+                           ("list-apply", list_apply_contract.MINIMUM_REVISION)):
+        if requested and name not in requested:
+            continue
+        if includes_revision(root, "rust", revision):
+            names.append(name)
+        elif requested:
+            raise ValueError(f"{name} requires Rust SDK revision {revision} or a descendant")
+        else:
+            print(f"{name} unavailable at the selected Rust SDK revision", flush=True)
+    return names
+
+
 def load_suite(root, lock, name="counter", *, datatype_version=1):
     require(name in CENTRAL_VALIDATORS, "unsupported suite")
     require(lock["profile"] == "release" and lock["rust_features"] == ["observability"], "unsupported SDK build configuration")
@@ -102,6 +119,10 @@ def load_suite(root, lock, name="counter", *, datatype_version=1):
     for implementation, adapter in suite["implementations"].items():
         dependencies(adapter["component"])
         require(registry[adapter["component"]]["source"] == implementation, "adapter/source mismatch")
+        if name == "list-apply":
+            require(adapter.get("test") == "datatypes::crdts::list_crdt::tests::list_remote::can_measure_remote_list_apply",
+                    "unsupported Rust List test")
+            continue
         require((root / adapter["harness"]).is_dir(), "missing harness directory")
         require(re.fullmatch(r"[a-z][a-z0-9_-]*", adapter["executable"]), "invalid executable name")
     if "go" in implementations:
@@ -119,4 +140,5 @@ def load_suite(root, lock, name="counter", *, datatype_version=1):
 def suite_protocol(name):
     if name == "snapshot":
         return {"rust"}, {"id": "latency", "unit": "ns/sync", "direction": "smaller"}
-    return {"rust", "go"}, {"id": "latency", "unit": "ns/op", "direction": "smaller"}
+    implementations = {"rust"} if name == "list-apply" else {"rust", "go"}
+    return implementations, {"id": "latency", "unit": "ns/op", "direction": "smaller"}

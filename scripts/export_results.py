@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import tarfile
 
+import list_apply_contract
 from comparison import build_comparison_summary, validate_measured_samples
 from contract_support import require
 from suite_registry import CENTRAL_VALIDATORS, suite_protocol
@@ -74,9 +75,14 @@ def series_definition(suite, contract, inputs, metadata, environment):
     }
     if "build_dependencies" in inputs:
         dependencies = inputs["build_dependencies"]
+        if suite["id"] == "list-apply":
+            result["protocol"] = "qortoo-remote-transaction-round-mean/v1"
+            result["build_dependencies"] = {"rust-sdk.lock": dependencies["rust-sdk.lock"]}
+            return result
+        dependencies = {k: v for k, v in dependencies.items() if k != "rust-sdk.lock"}
         snapshot = next((item["suite"] for item in inputs["suites"] if item["suite"]["id"] == "snapshot"), None)
         if snapshot is not None:
-            directories = sorted({item["suite"]["implementations"]["rust"]["harness"] for item in inputs["suites"]})
+            directories = sorted({item["suite"]["implementations"]["rust"]["harness"] for item in inputs["suites"] if item["suite"]["id"] != "list-apply"})
             name = f"rust-{directories.index(snapshot['implementations']['rust']['harness'])}.lock"
             if suite["id"] == "snapshot":
                 # Use the same identity whether measured alone or alongside the SDK operation suites.
@@ -103,7 +109,7 @@ def validate_run(run_dir, environment, channel, run_url, raw):
     require(inputs.get("candidate") == metadata.get("candidate"), "candidate provenance mismatch")
     require(inputs.get("build_dependencies") == metadata.get("build_dependencies"), "dependency provenance mismatch")
     for name, sha in inputs.get("build_dependencies", {}).items():
-        require(re.fullmatch(r"(?:rust-[0-9]+\.lock|go-[0-9]+\.(?:mod|sum))", name), "invalid dependency snapshot name")
+        require(re.fullmatch(r"(?:rust-(?:[0-9]+|sdk)\.lock|go-[0-9]+\.(?:mod|sum))", name), "invalid dependency snapshot name")
         require(name in raw and digest(raw[name]) == sha, "dependency snapshot hash mismatch")
     for source in inputs["sources"].values():
         require(re.fullmatch(r"[0-9a-f]{40}", source["sha"]), "source must use full commit SHA")
@@ -141,6 +147,14 @@ def validate_run(run_dir, environment, channel, run_url, raw):
         require(set(suite["implementations"]) == implementations, "unsupported implementations")
         require(suite["metric"] == metric, "unsupported SDK metric")
         require(contract["execution"]["warmup_rounds"] == 1 and contract["execution"]["measured_rounds"] == 10, "unsupported round protocol")
+        if name == "list-apply":
+            require(channel != "candidate", "List remote apply is central-only")
+            require("rust-sdk.lock" in inputs.get("build_dependencies", {}), "missing Rust SDK lock")
+            require("list-apply.stdout.log" in raw, "missing List remote apply output")
+            expected = list_apply_contract.collect_samples(raw["list-apply.stdout.log"].decode().splitlines(), contract)
+            for collection, rows in zip((warmup, samples), expected):
+                require([s for s in collection if s["contract_id"] == contract["id"]] == rows,
+                        "List remote apply samples differ from SDK output")
         if channel == "candidate":
             contract = candidate_cases(contract, metadata["candidate"].get("coverage", "full"))
         resolved.append((suite, contract, None))

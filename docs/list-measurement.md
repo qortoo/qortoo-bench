@@ -42,3 +42,20 @@ python3 scripts/compare_list.py ._runtime/list-rust/target/release/list ._runtim
 ```
 
 Add `--smoke` to check one round per case. The output is JSON Lines with all elapsed times in nanoseconds.
+
+## Remote Apply
+
+The [list-apply/v1 contract](../contracts/list-apply.json) measures Rust application of decoded transactions. It has its own history. The central runner selects this suite from [Rust PR #93](https://github.com/qortoo/qortoo-rs/pull/93) onward. A default run skips it on older revisions. An explicit `--suite list-apply` requires a supported revision. Smoke and PR candidate comparisons cover paired public calls only.
+
+Each round applies 256 elements as 256 single-element transactions or 16 transactions of width 16. Each transaction contains one operation. The runner records elapsed nanoseconds per transaction. Divide one billion by the median of the ten round means for op/sec. Round zero is retained separately as warmup.
+
+| Case | State before timing |
+| --- | --- |
+| Insert | Insert at the head of the seed list |
+| ConcurrentInsert | Skip a newer live prefix equal in length to the seed |
+| TombstoneInsert | Skip the same prefix after deletion, before reclamation |
+| Update | Update distinct seed elements |
+| WinningUpdate / LosingUpdate | Target elements already updated by a second writer with an earlier or later timestamp |
+| Delete / ConcurrentDelete | Delete live elements or repeat a second writer's deletion |
+
+The seed contains 4,096 or 16,384 distinct 64-byte JSON strings. The two prefix cases retain twice the seed size in nodes. Timing includes operation context creation, rollback bookkeeping, Lamport updates and delete approvals. It excludes transport, decoding, setup, validation and tombstone collection. The SDK checks order, values, clock and reclamation after timing. The [collector](../scripts/list_apply_contract.py) verifies all 352 rows and the exporter compares the stored samples against the SDK output.
