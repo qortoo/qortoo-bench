@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "list-apply",
+  "contract": "contracts/list-apply.json",
+  "implementations": {
+    "rust": {
+      "component": "rust-sdk",
+      "test": "datatypes::crdts::list_crdt::tests::list_remote::can_measure_remote_list_apply"
+    }
+  },
+  "metric": {"id": "latency", "unit": "ns/op", "direction": "smaller"}
+}

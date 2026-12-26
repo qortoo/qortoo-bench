@@ -117,6 +117,21 @@ class CandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'integration/channel'):
             verify_bundle(f.output, {})
 
+    def test_candidate_export_rejects_the_internal_list_benchmark(self):
+        f = export_tests.ExportTests()
+        f.setUp()
+        self.addCleanup(f.doCleanups)
+        lock = self.selection()['locks']['head']
+        suite, contract, _ = load_suite(ROOT, lock, 'list-apply')
+        f.inputs['suites'] = [{'suite': suite, 'contract': contract}]
+        f.inputs['candidate'] = f.metadata['candidate'] = lock['candidate']
+        f.inputs['sources'] = f.metadata['sources'] = lock['sources']
+        f.write('run-inputs.json', f.inputs)
+        f.metadata['run_inputs_sha256'] = digest((f.run / 'run-inputs.json').read_bytes())
+        f.refresh_metadata()
+        with self.assertRaisesRegex(ValueError, 'central-only'):
+            export_run(f.run, f.output, f.environment, 'candidate')
+
     def test_comparison_reports_head_change_and_rejects_different_conditions(self):
         f = export_tests.ExportTests()
         f.setUp()

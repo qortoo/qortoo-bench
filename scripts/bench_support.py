@@ -128,7 +128,10 @@ def build_harnesses(root, resolved, output_dir, env, go, run_fn):
         shutil.copyfile(path, output_dir / name)
         dependencies[name] = checksum(path)
 
-    rust_adapters = {(suite["implementations"]["rust"]["harness"], suite["implementations"]["rust"]["executable"]) for suite, _, _ in resolved}
+    adapters = [suite["implementations"]["rust"] for suite, _, _ in resolved]
+    rust_adapters = {(adapter["harness"], adapter["executable"]) for adapter in adapters if "harness" in adapter}
+    if any("test" in adapter for adapter in adapters):
+        preserve(root / "_sources/rust/Cargo.lock", "rust-sdk.lock")
     rust_paths = {}
     for number, directory in enumerate(sorted({directory for directory, _ in rust_adapters})):
         harness = runtime / f"rust-{number}"
@@ -191,6 +194,9 @@ def finalize_metadata(root, output_dir, metadata, samples_count):
 
 def validate_build_dependencies(root, dependencies):
     for name, sha in dependencies.items():
+        if name == "rust-sdk.lock":
+            require(checksum(root / "_sources/rust/Cargo.lock") == sha, "SDK lock changed during measurement")
+            continue
         directory, extension = name.rsplit(".", 1)
         filename = "Cargo.lock" if extension == "lock" else f"go.{extension}"
         require(checksum(root / "._runtime" / directory / filename) == sha, "dependency lock changed during measurement")

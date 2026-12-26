@@ -28,8 +28,12 @@ from comparison import (
     generate_markdown_report,
     validate_measured_samples,
 )
+import list_apply_contract
 from snapshot_contract import collect_samples
-from suite_registry import VERSIONED_SUITES, CENTRAL_VALIDATORS, MAP_MINIMUM_REVISIONS, datatype_contract_version, includes_revision, load_suite, sample_command, select_suites
+from suite_registry import (
+    CENTRAL_VALIDATORS, VERSIONED_SUITES, datatype_contract_version, load_suite,
+    sample_command, select_central_suites,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,15 +124,7 @@ def main():
     try:
         run("unit-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"])
         prepare_sources(ROOT, lock, args.source_root, run)
-        paired = [name for name in names if name != "snapshot"]
-        names = select_suites(ROOT, paired if args.suite else None) if paired else []
-        if any(suite["id"] == "snapshot" for suite, _, _ in resolved):
-            if includes_revision(ROOT, "rust", MAP_MINIMUM_REVISIONS["rust"]):
-                names.append("snapshot")
-            elif args.suite:
-                raise ValueError("Snapshot suite requires a Rust SDK with Map subscriptions and tombstone collection")
-            else:
-                print("Snapshot suite unavailable at the selected Rust SDK revision", flush=True)
+        names = select_central_suites(ROOT, args.suite)
         version = datatype_contract_version(ROOT)
         resolved = [load_suite(ROOT, lock, name, datatype_version=version) for name in names]
         metadata["suite_ids"] = names
@@ -180,6 +176,16 @@ def main():
                         measured_samples.append(sample)
 
         for suite, contract, _ in resolved:
+            if suite["id"] == "list-apply":
+                test = suite["implementations"]["rust"]["test"]
+                run("list-apply", ["cargo", "test", "--release", "--locked", "--lib", "--features",
+                                   "observability", test, "--", "--ignored", "--exact", "--nocapture",
+                                   "--test-threads=1"], ROOT / "_sources/rust")
+                with (output / "list-apply.stdout.log").open() as stdout:
+                    warmup, measured = list_apply_contract.collect_samples(stdout, contract)
+                warmup_samples.extend(warmup)
+                measured_samples.extend(measured)
+                continue
             if suite["id"] != "snapshot":
                 continue
             adapter = suite["implementations"]["rust"]

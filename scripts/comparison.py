@@ -122,6 +122,10 @@ def build_comparison_summary(samples, resolved_suites, metadata):
             rust_samples = grouped[(suite_id, sc_id, "rust")]
             rust_latencies = [sample["ns_per_op"] for sample in rust_samples]
             rust_stats = compute_statistics(rust_latencies)
+            if suite_id == "list-apply":
+                scenarios_summary.append({"scenario_id": sc_id, "rust": rust_stats,
+                                          **{key: scenario[key] for key in ("operation", "seed_size", "width", "budget")}})
+                continue
             if suite_id == "snapshot":
                 frame_sizes = {sample["frame_bytes"] for sample in rust_samples}
                 require(len(frame_sizes) == 1, "snapshot frame size varied within one scenario")
@@ -194,7 +198,7 @@ def generate_markdown_report(summary, metadata):
         "",
         "> [!NOTE]",
         "> Latency values are reported in `ns/op` where smaller numbers represent better performance.",
-        "> Observed differences reflect the total path of the public API calls (including serialization, FFI, and runtime interactions),",
+        "> For paired suites, observed differences reflect the total path of the public API calls (including serialization, FFI, and runtime interactions),",
         "> not a pure CGO invocation overhead.",
         "> Go runtime allocations and Rust native heap allocations are not measured or reported by this latency harness (latency only).",
         "",
@@ -232,6 +236,11 @@ def generate_markdown_report(summary, metadata):
                 lines.append(
                     f"| {sc['scenario_id']} | {size} | {sc['budget']:,} | {rust_med:.1f} | {go_med:.1f} | {diff:+.1f} | {ratio:.2f}x | {rust_std:.1f} | {go_std:.1f} |"
                 )
+        elif suite_id == "list-apply":
+            lines.extend(["| Scenario | Transactions | Rust median (ns/op) | Rust op/s |", "| --- | ---: | ---: | ---: |"])
+            for sc in suite["scenarios"]:
+                median = sc["rust"]["median"]
+                lines.append(f"| {sc['scenario_id']} | {sc['budget']} | {median:.1f} | {1e9 / median:,.0f} |")
         elif suite_id == "snapshot":
             lines.extend(["| Scenario | Median sync (ms) | Frame (B) |", "| --- | ---: | ---: |"])
             for sc in suite["scenarios"]:
